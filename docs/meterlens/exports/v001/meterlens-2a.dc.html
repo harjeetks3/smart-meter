@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E3DFD6;font-family:Archivo,system-ui,sans-serif;color:#2B3140;font-variant-numeric:tabular-nums}
+a{color:#0E7490}a:hover{color:#155E75}
+*{box-sizing:border-box}
+</style>
+<template id="__bundler_thumbnail" data-bg-color="#131D30"><svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg"><rect x="240" y="220" width="420" height="300" rx="24" fill="#19253A" stroke="#64748B" stroke-width="8"/><text x="290" y="400" font-family="Archivo,sans-serif" font-size="96" font-weight="600" fill="#F59E0B">742</text><path d="M660,370 C760,370 820,410 900,410" fill="none" stroke="#7DD3FC" stroke-width="10" stroke-linecap="round"/><circle cx="930" cy="410" r="40" fill="none" stroke="#7DD3FC" stroke-width="8"/><circle cx="930" cy="410" r="8" fill="#7DD3FC"/></svg></template>
+</helmet>
+
+<section style="padding:60px;display:flex;flex-direction:column;gap:64px;min-width:max-content;">
+
+  <div id="2a" style="display:flex;gap:24px;align-items:flex-start;max-width:2600px">
+    <a href="#2a" style="text-decoration:none;flex:none;width:64px;height:64px;border-radius:12px;background:#2B3140;color:#E3DFD6;font-size:28px;font-weight:600;display:grid;place-items:center">2a</a>
+    <div>
+      <div style="font-size:20px;font-weight:600;letter-spacing:.06em;color:#6B7280">SELECTED DIRECTION 1a · INSTRUMENT PLATE · FINALISED WITH SPATIAL TETHER</div>
+      <h1 style="margin:8px 0 0;font-size:56px;font-weight:600;letter-spacing:-.02em;line-height:1">Instrument plate + cyan conduit</h1>
+      <p style="margin:16px 0 0;font-size:22px;line-height:1.4;max-width:1500px;color:#3B4252">Single opaque plate, two-column readout, inset sparkline, machined top rail. A user-confirmed meter-origin marker (0.05 m ring, no recognition implied) is joined to the nearest plate edge by a routed cyan conduit. Conduit colour never encodes API state; freshness and connection live inside the plate. Frames at 1 mm = 1.5 px; room 1.5 × 0.93 m.</p>
+    </div>
+  </div>
+
+  <!-- tether spec strip -->
+  <div style="display:flex;gap:24px;align-items:stretch">
+    <sc-for list="{{ tetherSpec }}" as="t" hint-placeholder-count="4">
+      <div style="width:560px;display:flex;flex-direction:column;gap:10px">
+        <div style="height:150px;background:#D8D3C8;border:2px solid #B9B3A6;position:relative">
+          <div style="position:absolute;left:24px;top:30px;width:150px;height:90px;background:#131D30;border:2px solid #64748B;border-radius:6px;opacity:{{ t.plateOpacity }}"></div>
+          <svg viewBox="0 0 560 150" style="position:absolute;inset:0;width:100%;height:100%">
+            <path d="M176,75 C260,75 360,60 470,60" fill="none" stroke="{{ t.color }}" stroke-width="{{ t.width }}" stroke-opacity="{{ t.opacity }}" stroke-dasharray="{{ t.dash }}" stroke-linecap="round"/>
+            <circle cx="176" cy="75" r="{{ t.nodeR }}" fill="{{ t.nodeFill }}" stroke="{{ t.color }}" stroke-width="2" opacity="{{ t.nodeOpacity }}"/>
+            <circle cx="500" cy="60" r="30" fill="{{ t.color }}" fill-opacity="{{ t.halo }}"/>
+            <circle cx="500" cy="60" r="20" fill="none" stroke="{{ t.color }}" stroke-width="2" stroke-dasharray="{{ t.markerDash }}" opacity="{{ t.markerOpacity }}"/>
+          </svg>
+        </div>
+        <div style="font-size:22px;font-weight:600">{{ t.title }}</div>
+        <div style="font-size:18px;line-height:1.4;color:#3B4252">{{ t.text }}</div>
+      </div>
+    </sc-for>
+    <div style="width:520px;font-size:18px;line-height:1.45;color:#3B4252;padding-top:6px"><span style="font-weight:600;color:#2B3140">Routing rule.</span> Connection node sits on the plate edge nearest the marker, at the marker’s height clamped inside the edge minus corner radius. The curve is one cubic with horizontal tangents at both ends, so it never enters the plate. If the marker falls behind the plate, the node moves to the top or bottom edge. Recomputed every frame while the rail is held; frozen on release. Marker pose is untouched by any panel move.</div>
+  </div>
+
+  <!-- room frames -->
+  <div style="display:grid;grid-template-columns:repeat(2,2250px);gap:48px 64px">
+    <sc-for list="{{ frames2 }}" as="f" hint-placeholder-count="8">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="width:2250px;height:1400px;background:#D8D3C8;border:2px solid #B9B3A6;position:relative;overflow:hidden">
+          <div style="position:absolute;left:0;right:0;bottom:0;height:110px;background:#BDB6A8"></div>
+          <!-- meter -->
+          <div style="position:absolute;left:{{ f.mx }}px;top:450px;width:270px;height:390px;background:#B8BCC2;border:3px solid #8E949C;border-radius:12px"><div style="position:absolute;left:30px;top:40px;width:210px;height:70px;background:#7B8A7C;border:3px solid #5E6A60;border-radius:6px"></div><div style="position:absolute;left:105px;top:180px;width:60px;height:60px;border-radius:50%;background:#8E949C;border:3px solid #5E646B"></div><div style="position:absolute;left:30px;bottom:30px;width:210px;height:40px;background:#9AA0A7;border-radius:4px"></div></div>
+          <!-- ghost of previous pose -->
+          <sc-if value="{{ f.ghost }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:660px;top:120px;width:900px;height:630px;border:3px dashed #64748B;border-radius:18px;opacity:.5"></div></sc-if>
+          <!-- compact plate -->
+          <sc-if value="{{ f.compact }}" hint-placeholder-val="{{ true }}">
+            <div style="position:absolute;left:{{ f.cx }}px;top:{{ f.cy }}px;width:900px;height:630px;background:#131D30;border:2px {{ f.cStyle }} {{ f.cBorder }};border-radius:18px;padding:36px;color:#E8EEF8;display:grid;grid-template-columns:1fr 288px;grid-template-rows:auto 1fr 120px 72px;gap:24px;opacity:{{ f.cOpacity }}">
+              <div style="position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:180px;height:48px;border-radius:0 0 9px 9px;background:{{ f.railBg }};border:2px solid {{ f.railBorder }};border-top:none;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:{{ f.railGlow }}"><span style="width:48px;height:3px;border-radius:2px;background:{{ f.railText }}"></span><span style="font-size:18px;color:{{ f.railText }};font-weight:600">{{ f.railLabel }}</span></div>
+              <div style="grid-column:1/3;display:flex;align-items:center;gap:16px;margin-top:20px">
+                <span style="font-size:25px;font-weight:600">MeterLens</span>
+                <span style="height:36px;padding:0 14px;border-radius:9px;border:2px solid #64748B;font-size:21px;display:flex;align-items:center;color:#9BACBF">Meter</span>
+                <span style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:25px;color:#4ADE80"><span style="width:18px;height:18px;border-radius:50%;background:#4ADE80"></span>Fresh · 2 s ago</span>
+              </div>
+              <div style="display:flex;flex-direction:column;justify-content:center">
+                <div style="font-size:21px;color:#9BACBF">Current power</div>
+                <div style="display:flex;align-items:baseline;gap:12px;margin-top:8px"><span style="font-size:66px;font-weight:600;line-height:1;color:#F59E0B;min-width:260px">742.0</span><span style="font-size:32px;color:#9BACBF">W</span></div>
+                <div style="font-size:25px;margin-top:12px">Drawing from grid</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div style="flex:1;background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:21px;color:#9BACBF">Imported total</div><div style="font-size:30px;font-weight:600;color:#38BDF8;margin-top:4px">1240.520 <span style="font-size:21px;color:#9BACBF;font-weight:500">kWh</span></div></div>
+                <div style="flex:1;background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:21px;color:#9BACBF">Exported total</div><div style="font-size:30px;font-weight:600;color:#4ADE80;margin-top:4px">12.310 <span style="font-size:21px;color:#9BACBF;font-weight:500">kWh</span></div></div>
+              </div>
+              <div style="grid-column:1/3;background:#19253A;border:2px solid #64748B;border-radius:9px;padding:12px 16px;display:grid;grid-template-columns:64px 1fr;gap:8px;font-size:18px;color:#9BACBF">
+                <div style="display:flex;flex-direction:column;justify-content:space-between;text-align:right"><span>800</span><span>0 W</span></div>
+                <svg viewBox="0 0 100 30" preserveAspectRatio="none" style="width:100%;height:100%;display:block"><line x1="0" y1="29" x2="100" y2="29" stroke="#64748B" stroke-width=".4"/><polyline fill="none" stroke="#F59E0B" stroke-width="1" vector-effect="non-scaling-stroke" points="0,18 5,17 9,19 14,16 18,17 23,15 27,16 32,14 36,15 41,12 45,13 50,11 54,12 59,10 63,11 68,9 72,10 77,8 81,9 86,7 90,8 95,6 100,7"/></svg>
+                <div style="grid-column:1/3;display:flex;justify-content:space-between"><span>Now · 24 samples</span><span>14:07:30 → 14:08:42</span></div>
+              </div>
+              <div style="grid-column:1/3;display:flex;gap:12px">
+                <div style="min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Expand graph</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid {{ f.moveBorder }};color:{{ f.moveColor }};font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Move</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Reposition</div>
+                <div style="margin-left:auto;width:72px;height:72px;border-radius:9px;background:#19253A;border:2px solid #64748B;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px"><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span></div>
+              </div>
+            </div>
+          </sc-if>
+          <!-- expanded plate -->
+          <sc-if value="{{ f.expanded }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;left:210px;top:60px;width:1350px;height:900px;background:#131D30;border:2px solid #64748B;border-radius:18px;padding:36px;color:#E8EEF8;display:flex;flex-direction:column;gap:24px">
+              <div style="position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:180px;height:48px;border-radius:0 0 9px 9px;background:#19253A;border:2px solid #64748B;border-top:none;display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:48px;height:3px;border-radius:2px;background:#9BACBF"></span><span style="font-size:18px;color:#9BACBF">Move</span></div>
+              <div style="display:flex;align-items:center;gap:16px;margin-top:20px">
+                <span style="font-size:40px;font-weight:600">Now</span>
+                <span style="height:36px;padding:0 14px;border-radius:9px;border:2px solid #64748B;font-size:21px;display:flex;align-items:center;color:#9BACBF">Meter</span>
+                <span style="display:flex;align-items:center;gap:10px;font-size:25px;color:#4ADE80;margin-left:8px"><span style="width:18px;height:18px;border-radius:50%;background:#4ADE80"></span>Fresh · 2 s ago</span>
+                <div style="margin-left:auto;display:flex;gap:12px">
+                  <div style="min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;color:#F59E0B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Return to compact</div>
+                  <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Move</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px">
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span style="color:#F59E0B">✓</span>Now</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Today</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">7 Days</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">30 Days</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#131D30;border:2px dashed #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;color:#64748B">Phases</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Raw Meter Data</div>
+                <div style="margin-left:auto;font-size:21px;color:#9BACBF;max-width:250px;line-height:1.3;align-self:center">Phases: not supplied by this meter dataset</div>
+              </div>
+              <div style="flex:1;background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px;display:grid;grid-template-columns:80px 1fr;grid-template-rows:1fr auto;gap:8px 12px;font-size:21px;color:#9BACBF">
+                <div style="display:flex;flex-direction:column;justify-content:space-between;text-align:right"><span>1000</span><span>800</span><span>600</span><span>400</span><span>200</span><span>0 W</span></div>
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none" style="width:100%;height:100%;display:block">
+                  <line x1="0" y1="12" x2="200" y2="12" stroke="#64748B" stroke-width=".25"/><line x1="0" y1="24" x2="200" y2="24" stroke="#64748B" stroke-width=".25"/><line x1="0" y1="36" x2="200" y2="36" stroke="#64748B" stroke-width=".25"/><line x1="0" y1="48" x2="200" y2="48" stroke="#64748B" stroke-width=".25"/><line x1="0" y1="59.5" x2="200" y2="59.5" stroke="#9BACBF" stroke-width=".6"/>
+                  <polyline fill="none" stroke="#F59E0B" stroke-width="1.6" vector-effect="non-scaling-stroke" points="0,34 8,33 16,35 24,32 32,33 40,30 48,31 56,29 64,30 72,27 80,28 88,26 96,27 104,25"/>
+                  <rect x="104" y="0" width="22" height="60" fill="#0B1220" opacity=".5"/>
+                  <polyline fill="none" stroke="#F59E0B" stroke-width="1.6" vector-effect="non-scaling-stroke" points="126,24 134,23 142,25 150,22 158,23 166,20 174,21 182,18 190,19 200,17"/>
+                  <line x1="158" y1="0" x2="158" y2="60" stroke="#7DD3FC" stroke-width=".5" stroke-dasharray="1 1"/><circle cx="158" cy="23" r="1.4" fill="#7DD3FC"/>
+                </svg>
+                <div style="grid-column:2;display:flex;justify-content:space-between"><span>14:02:11</span><span style="color:#E8EEF8">Gap 42 s — no interpolation</span><span>14:08:42</span></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px">
+                <div style="background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px"><div style="font-size:21px;color:#9BACBF">Imported during loaded interval</div><div style="font-size:30px;font-weight:600;color:#38BDF8;margin-top:4px">0.124 <span style="font-size:21px;color:#9BACBF">kWh</span></div></div>
+                <div style="background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px"><div style="font-size:21px;color:#9BACBF">Exported during loaded interval</div><div style="font-size:30px;font-weight:600;color:#4ADE80;margin-top:4px">0.000 <span style="font-size:21px;color:#9BACBF">kWh</span></div></div>
+                <div style="background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px"><div style="font-size:21px;color:#9BACBF">Loaded coverage</div><div style="font-size:25px;font-weight:600;margin-top:6px">118 samples · 14:02:11 → 14:08:42</div></div>
+                <div style="background:#19253A;border:2px solid #7DD3FC;border-radius:9px;padding:16px 24px;display:flex;gap:12px;align-items:center">
+                  <div style="width:72px;height:72px;border-radius:9px;background:#131D30;border:2px solid #64748B;display:grid;place-items:center;font-size:28px;flex:none">‹</div>
+                  <div style="flex:1;font-size:21px;line-height:1.3"><span style="color:#9BACBF">Sample</span> 14:06:03<br><span style="color:#F59E0B;font-weight:600">758.0 W</span> · Meter</div>
+                  <div style="width:72px;height:72px;border-radius:9px;background:#131D30;border:2px solid #64748B;display:grid;place-items:center;font-size:28px;flex:none">›</div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+          <!-- placement toolbar + instruction -->
+          <sc-if value="{{ f.toolbar }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;left:660px;top:800px;width:900px;background:#131D30;border:2px solid #64748B;border-radius:12px;padding:24px;color:#E8EEF8;display:flex;flex-direction:column;gap:16px">
+              <div style="font-size:25px">Point at the meter. Adjust position, then Confirm.</div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap">
+                <div style="min-width:100px;height:72px;padding:0 20px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">← Left</div>
+                <div style="min-width:100px;height:72px;padding:0 20px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Right →</div>
+                <div style="min-width:100px;height:72px;padding:0 20px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Raise</div>
+                <div style="min-width:100px;height:72px;padding:0 20px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Lower</div>
+                <div style="min-width:100px;height:72px;padding:0 20px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Nearer</div>
+                <div style="min-width:100px;height:72px;padding:0 20px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Further</div>
+                <div style="margin-left:auto;min-width:210px;height:72px;padding:0 24px;background:#F59E0B;color:#0B1220;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600">Confirm</div>
+                <div style="min-width:150px;height:72px;padding:0 24px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Cancel</div>
+              </div>
+              <div style="font-size:21px;color:#9BACBF">5 cm steps · marker 0.05 m · distance from ray hit or manual Nearer/Further when no room mesh</div>
+            </div>
+          </sc-if>
+          <!-- recovery prompt -->
+          <sc-if value="{{ f.recovery }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;left:810px;top:300px;width:600px;background:#131D30;border:2px solid #64748B;border-radius:12px;padding:36px;color:#E8EEF8;box-shadow:0 24px 48px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:16px">
+              <div style="display:flex;align-items:center;gap:12px;font-size:32px;font-weight:600"><span style="width:18px;height:18px;border-radius:50%;background:#FBBF24"></span>Tracking lost</div>
+              <div style="font-size:25px;line-height:1.4;color:#9BACBF">Placement kept. Pulses paused and Move disabled until room tracking returns. Hold still or look toward the meter.</div>
+              <div style="font-size:21px;color:#9BACBF">Data inside the plate is unaffected: Fresh · 2 s ago</div>
+              <div style="display:flex;gap:12px;margin-top:8px"><div style="flex:1;height:72px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Replace marker</div><div style="flex:1;height:72px;border:2px solid #64748B;border-radius:9px;display:grid;place-items:center;font-size:25px;font-weight:600;background:#19253A">Dismiss</div></div>
+            </div>
+          </sc-if>
+          <!-- overlay: marker, tether, node, ray -->
+          <svg viewBox="0 0 2250 1400" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">
+            <sc-if value="{{ f.ray }}" hint-placeholder-val="{{ false }}">
+              <line x1="{{ f.rx1 }}" y1="{{ f.ry1 }}" x2="{{ f.rx2 }}" y2="{{ f.ry2 }}" stroke="#7DD3FC" stroke-width="4" stroke-opacity=".85"/>
+              <rect x="{{ f.rcx }}" y="{{ f.rcy }}" width="90" height="140" rx="30" fill="#2B3140" transform="rotate({{ f.rrot }} {{ f.rx1 }} {{ f.ry1 }})"/>
+              <circle cx="{{ f.rx2 }}" cy="{{ f.ry2 }}" r="10" fill="#7DD3FC"/>
+            </sc-if>
+            <sc-if value="{{ f.tetherGlow }}" hint-placeholder-val="{{ false }}"><path d="{{ f.d }}" fill="none" stroke="#7DD3FC" stroke-width="16" stroke-opacity=".2" stroke-linecap="round"/></sc-if>
+            <path d="{{ f.d }}" fill="none" stroke="{{ f.tColor }}" stroke-width="{{ f.tWidth }}" stroke-opacity="{{ f.tOpacity }}" stroke-dasharray="{{ f.tDash }}" stroke-linecap="round"/>
+            <circle cx="{{ f.nx }}" cy="{{ f.ny }}" r="{{ f.nR }}" fill="{{ f.nFill }}" stroke="{{ f.tColor }}" stroke-width="3" opacity="{{ f.nOpacity }}"/>
+            <circle cx="{{ f.mcx }}" cy="660" r="54" fill="{{ f.tColor }}" fill-opacity="{{ f.mHalo }}"/>
+            <sc-if value="{{ f.settle }}" hint-placeholder-val="{{ false }}"><circle cx="{{ f.mcx }}" cy="660" r="46" fill="none" stroke="#7DD3FC" stroke-width="2" opacity=".4"/></sc-if>
+            <circle cx="{{ f.mcx }}" cy="660" r="37" fill="none" stroke="{{ f.mColor }}" stroke-width="3" stroke-dasharray="{{ f.mDash }}" opacity="{{ f.mOpacity }}"/>
+            <line x1="{{ f.mcx }}" y1="612" x2="{{ f.mcx }}" y2="630" stroke="{{ f.mColor }}" stroke-width="3" opacity="{{ f.mOpacity }}"/><line x1="{{ f.mcx }}" y1="690" x2="{{ f.mcx }}" y2="708" stroke="{{ f.mColor }}" stroke-width="3" opacity="{{ f.mOpacity }}"/>
+            <line x1="{{ f.mtx1 }}" y1="660" x2="{{ f.mtx2 }}" y2="660" stroke="{{ f.mColor }}" stroke-width="3" opacity="{{ f.mOpacity }}"/><line x1="{{ f.mtx3 }}" y1="660" x2="{{ f.mtx4 }}" y2="660" stroke="{{ f.mColor }}" stroke-width="3" opacity="{{ f.mOpacity }}"/>
+            <circle cx="{{ f.mcx }}" cy="660" r="4" fill="{{ f.mColor }}" opacity="{{ f.mOpacity }}"/>
+          </svg>
+          <div style="position:absolute;left:24px;top:20px;width:56px;height:56px;border-radius:10px;background:#2B3140;color:#E3DFD6;font-size:26px;font-weight:600;display:grid;place-items:center">{{ f.n }}</div>
+        </div>
+        <div style="font-size:30px;font-weight:600">{{ f.title }}</div>
+        <div style="font-size:21px;line-height:1.45;color:#3B4252;max-width:2100px">{{ f.text }}</div>
+        <div style="font-size:19px;line-height:1.45;color:#6B7280;max-width:2100px">{{ f.spec }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- pulse storyboards -->
+  <div style="display:flex;flex-direction:column;gap:56px">
+    <sc-for list="{{ pulseBoards }}" as="b" hint-placeholder-count="2">
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div><div style="font-size:20px;font-weight:600;letter-spacing:.06em;color:#6B7280">{{ b.eyebrow }}</div><div style="font-size:36px;font-weight:600;margin-top:6px">{{ b.title }}</div><p style="margin:8px 0 0;font-size:21px;color:#3B4252;max-width:1500px;line-height:1.4">{{ b.text }}</p></div>
+        <div style="display:flex;gap:24px">
+          <sc-for list="{{ b.frames }}" as="p" hint-placeholder-count="6">
+            <div style="width:700px;display:flex;flex-direction:column;gap:12px">
+              <div style="width:700px;height:330px;background:#D8D3C8;border:2px solid #B9B3A6;position:relative;overflow:hidden">
+                <div style="position:absolute;left:40px;top:50px;width:380px;height:230px;background:#131D30;border:2px solid {{ p.trim }};border-radius:9px;padding:18px;color:#E8EEF8;font-size:15px;box-shadow:{{ p.glow }}">
+                  <div style="display:flex;gap:8px;align-items:center"><span style="font-weight:600;font-size:17px">MeterLens</span><span style="margin-left:auto;color:{{ p.badgeColor }};font-weight:600">● {{ p.badge }}</span></div>
+                  <div style="font-size:44px;font-weight:600;color:#F59E0B;margin-top:28px;line-height:1">{{ p.watts }} <span style="font-size:18px;color:#9BACBF">W</span></div>
+                  <div style="margin-top:10px;display:flex;gap:8px;align-items:center"><span>{{ p.sub }}</span><sc-if value="{{ p.high }}" hint-placeholder-val="{{ false }}"><span style="padding:3px 8px;border-radius:5px;border:2px solid #C4B5FD;color:#C4B5FD;font-weight:600;font-size:13px">High usage</span></sc-if></div>
+                  <sc-if value="{{ p.ribbon }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;right:16px;top:-14px;height:28px;padding:0 12px;border-radius:6px;background:#C4B5FD;color:#0B1220;font-size:14px;font-weight:700;letter-spacing:.06em;display:flex;align-items:center">SIMULATED</div></sc-if>
+                </div>
+                <div style="position:absolute;left:560px;top:110px;width:100px;height:140px;background:#B8BCC2;border:2px solid #8E949C;border-radius:5px"><div style="position:absolute;left:12px;top:14px;width:76px;height:26px;background:#7B8A7C;border-radius:3px"></div></div>
+                <svg viewBox="0 0 700 330" style="position:absolute;inset:0;width:100%;height:100%">
+                  <path d="M588,180 C540,180 500,150 420,150" fill="none" stroke="#7DD3FC" stroke-width="3" stroke-opacity=".7" stroke-linecap="round"/>
+                  <circle cx="420" cy="150" r="7" fill="#131D30" stroke="#7DD3FC" stroke-width="2" style="filter:{{ p.nodeGlow }}"/>
+                  <circle cx="610" cy="180" r="30" fill="#7DD3FC" fill-opacity="{{ p.halo }}"/>
+                  <circle cx="610" cy="180" r="22" fill="none" stroke="#7DD3FC" stroke-width="2"/><circle cx="610" cy="180" r="3" fill="#7DD3FC"/>
+                  <sc-if value="{{ p.dot }}" hint-placeholder-val="{{ false }}"><circle cx="{{ p.dotX }}" cy="{{ p.dotY }}" r="{{ p.dotR }}" fill="{{ p.dotColor }}"/><circle cx="{{ p.dotX }}" cy="{{ p.dotY }}" r="{{ p.dotR2 }}" fill="{{ p.dotColor }}" fill-opacity=".3"/></sc-if>
+                </svg>
+                <div style="position:absolute;left:12px;bottom:8px;font-size:17px;font-weight:600;color:#2B3140">{{ p.t }}</div>
+              </div>
+              <div style="font-size:19px;line-height:1.4;color:#3B4252">{{ p.text }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+
+  <!-- ============ BUTTON STATES ============ -->
+  <div id="buttons" style="display:flex;flex-direction:column;gap:32px">
+    <div><div style="font-size:20px;font-weight:600;letter-spacing:.06em;color:#6B7280">CONTROL STATES</div><div style="font-size:36px;font-weight:600;margin-top:6px">Buttons, tabs and grab rail</div><p style="margin:8px 0 0;font-size:21px;color:#3B4252;max-width:1300px;line-height:1.4">Primary ≥ 140 × 48 mm, secondary ≥ 100 × 48 mm, icon ≥ 48 × 48 mm, ≥ 8 mm separation. Hover adds the 2 mm focus ring without layout shift; pressed insets ≤ 2 mm with darker fill and a stable collider. Disabled has a plain-language reason beside it, not behind a click.</p></div>
+    <div style="background:#131D30;border:2px solid #64748B;border-radius:18px;padding:36px;color:#E8EEF8;display:grid;grid-template-columns:200px repeat(6,auto);gap:24px 36px;align-items:center;width:max-content">
+      <div></div><div style="font-size:21px;color:#9BACBF">Default</div><div style="font-size:21px;color:#9BACBF">Hover / focus</div><div style="font-size:21px;color:#9BACBF">Pressed</div><div style="font-size:21px;color:#9BACBF">Selected</div><div style="font-size:21px;color:#9BACBF">Disabled</div><div style="font-size:21px;color:#9BACBF">Busy</div>
+
+      <div style="font-size:21px;color:#9BACBF">Primary<br><span style="font-size:18px">210 × 72 px</span></div>
+      <div style="min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#F59E0B;color:#0B1220;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Place dashboard</div>
+      <div style="min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#F59E0B;color:#0B1220;font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;outline:3px solid #7DD3FC;outline-offset:3px">Place dashboard</div>
+      <div style="min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#B45309;color:#0B1220;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;transform:translateY(3px)">Place dashboard</div>
+      <div style="font-size:19px;color:#64748B;max-width:210px;line-height:1.3">n/a — primaries are actions, not toggles</div>
+      <div style="display:flex;gap:12px;align-items:center"><div style="min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#131D30;border:2px solid #3B475C;color:#64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Place dashboard</div><div style="font-size:18px;color:#9BACBF;max-width:170px;line-height:1.3">Tracking lost — waiting for room tracking</div></div>
+      <div style="min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#F59E0B;color:#0B1220;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px"><span style="width:22px;height:22px;border-radius:50%;border:3px solid #0B1220;border-right-color:transparent"></span>Retry</div>
+
+      <div style="font-size:21px;color:#9BACBF">Secondary<br><span style="font-size:18px">150 × 72 px</span></div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Reposition</div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;outline:3px solid #7DD3FC;outline-offset:3px">Reposition</div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#0B1220;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;transform:translateY(3px)">Reposition</div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span style="color:#F59E0B">✓</span>Live</div>
+      <div style="display:flex;gap:12px;align-items:center"><div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#131D30;border:2px dashed #64748B;color:#64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Use demo</div><div style="font-size:18px;color:#9BACBF;max-width:170px;line-height:1.3">Available after a failure only</div></div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px"><span style="width:22px;height:22px;border-radius:50%;border:3px solid #9BACBF;border-right-color:transparent"></span>Today</div>
+
+      <div style="font-size:21px;color:#9BACBF">Icon-only<br><span style="font-size:18px">72 × 72 px + label</span></div>
+      <div style="width:72px;height:72px;border-radius:9px;background:#19253A;border:2px solid #64748B;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px"><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span></div>
+      <div style="display:flex;gap:12px;align-items:center"><div style="width:72px;height:72px;border-radius:9px;background:#19253A;border:2px solid #64748B;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;outline:3px solid #7DD3FC;outline-offset:3px"><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span></div><span style="font-size:21px;background:#0B1220;padding:6px 12px;border-radius:6px">Menu</span></div>
+      <div style="width:72px;height:72px;border-radius:9px;background:#0B1220;border:2px solid #64748B;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;transform:translateY(3px)"><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span><span style="width:26px;height:3px;background:#E8EEF8"></span></div>
+      <div style="width:72px;height:72px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;display:grid;place-items:center;font-size:28px">‹</div>
+      <div style="width:72px;height:72px;border-radius:9px;background:#131D30;border:2px solid #3B475C;color:#64748B;display:grid;place-items:center;font-size:28px">›</div>
+      <div style="font-size:19px;color:#64748B">n/a</div>
+
+      <div style="font-size:21px;color:#9BACBF">Tab</div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">7 Days</div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:700;display:flex;align-items:center;justify-content:center;outline:3px solid #7DD3FC;outline-offset:3px">7 Days</div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#0B1220;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;transform:translateY(3px)">7 Days</div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span style="color:#F59E0B">✓</span>7 Days</div>
+      <div style="display:flex;gap:12px;align-items:center"><div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#131D30;border:2px dashed #64748B;color:#64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Phases</div><div style="font-size:18px;color:#9BACBF;max-width:190px;line-height:1.3">Not supplied by this meter dataset</div></div>
+      <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:12px"><span style="width:22px;height:22px;border-radius:50%;border:3px solid #F59E0B;border-right-color:transparent"></span>30 Days</div>
+
+      <div style="font-size:21px;color:#9BACBF">Grab rail<br><span style="font-size:18px">180 × 48 px · 16 mm depth</span></div>
+      <div style="width:180px;height:48px;border-radius:0 0 9px 9px;background:#19253A;border:2px solid #64748B;border-top:none;display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:48px;height:3px;border-radius:2px;background:#9BACBF"></span><span style="font-size:18px;color:#9BACBF">Move</span></div>
+      <div style="width:180px;height:48px;border-radius:0 0 9px 9px;background:#19253A;border:2px solid #7DD3FC;border-top:none;display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:48px;height:3px;border-radius:2px;background:#E8EEF8"></span><span style="font-size:18px;color:#E8EEF8">Move</span></div>
+      <div style="width:180px;height:48px;border-radius:0 0 9px 9px;background:#7DD3FC;color:#0B1220;display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:48px;height:3px;border-radius:2px;background:#0B1220"></span><span style="font-size:18px;font-weight:600">Grabbed</span></div>
+      <div style="font-size:19px;color:#64748B">n/a</div>
+      <div style="display:flex;gap:12px;align-items:center"><div style="width:180px;height:48px;border-radius:0 0 9px 9px;background:#131D30;border:2px dashed #3B475C;border-top:none;display:flex;align-items:center;justify-content:center"><span style="font-size:18px;color:#64748B">Move</span></div><div style="font-size:18px;color:#9BACBF;max-width:190px;line-height:1.3">During Reposition preview</div></div>
+      <div style="font-size:19px;color:#64748B">n/a</div>
+    </div>
+  </div>
+
+  <!-- ============ RAW METER DATA + TEXT SCALE ============ -->
+  <div style="display:flex;gap:96px;align-items:flex-start">
+    <div id="raw" style="display:flex;flex-direction:column;gap:24px">
+      <div><div style="font-size:20px;font-weight:600;letter-spacing:.06em;color:#6B7280">RAW METER DATA · expanded plate</div><div style="font-size:36px;font-weight:600;margin-top:6px">Only registers the meter actually sent</div></div>
+      <div style="width:1350px;height:900px;background:#131D30;border:2px solid #64748B;border-radius:18px;padding:36px;color:#E8EEF8;display:flex;flex-direction:column;gap:24px;position:relative">
+        <div style="position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:180px;height:48px;border-radius:0 0 9px 9px;background:#19253A;border:2px solid #64748B;border-top:none;display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:48px;height:3px;border-radius:2px;background:#9BACBF"></span><span style="font-size:18px;color:#9BACBF">Move</span></div>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:20px"><span style="font-size:40px;font-weight:600">Raw Meter Data</span><span style="height:36px;padding:0 14px;border-radius:9px;border:2px solid #64748B;font-size:21px;display:flex;align-items:center;color:#9BACBF">Meter · complete dataset</span><span style="display:flex;align-items:center;gap:10px;font-size:25px;color:#4ADE80;margin-left:8px"><span style="width:18px;height:18px;border-radius:50%;background:#4ADE80"></span>Fresh · 2 s ago</span><div style="margin-left:auto;min-width:210px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;color:#F59E0B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Return to compact</div></div>
+        <div style="display:flex;gap:12px">
+          <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Now</div>
+          <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">Today</div>
+          <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">7 Days</div>
+          <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center">30 Days</div>
+          <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#131D30;border:2px dashed #64748B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;color:#64748B">Phases</div>
+          <div style="min-width:150px;height:72px;padding:0 24px;border-radius:9px;background:#19253A;border:2px solid #F59E0B;font-size:25px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px"><span style="color:#F59E0B">✓</span>Raw Meter Data</div>
+        </div>
+        <div style="flex:1;background:#19253A;border:2px solid #64748B;border-radius:9px;padding:0 24px;display:flex;flex-direction:column;font-size:25px">
+          <div style="display:grid;grid-template-columns:280px 1fr 240px 120px;gap:24px;padding:16px 0;border-bottom:2px solid #64748B;font-size:21px;color:#9BACBF"><span>OBIS ID</span><span>Label</span><span style="text-align:right">Value</span><span>Unit</span></div>
+          <div style="display:grid;grid-template-columns:280px 1fr 240px 120px;gap:24px;padding:20px 0;border-bottom:1px solid #3B475C"><span style="color:#9BACBF">1-0:16.7.0*255</span><span>Total active power (signed)</span><span style="text-align:right;font-weight:600;color:#F59E0B">742</span><span>W</span></div>
+          <div style="display:grid;grid-template-columns:280px 1fr 240px 120px;gap:24px;padding:20px 0;border-bottom:1px solid #3B475C"><span style="color:#9BACBF">1-0:1.8.0*255</span><span>Imported energy total</span><span style="text-align:right;font-weight:600;color:#38BDF8">1240.52</span><span>kWh</span></div>
+          <div style="display:grid;grid-template-columns:280px 1fr 240px 120px;gap:24px;padding:20px 0;border-bottom:1px solid #3B475C"><span style="color:#9BACBF">1-0:2.8.0*255</span><span>Exported energy total</span><span style="text-align:right;font-weight:600;color:#4ADE80">12.31</span><span>kWh</span></div>
+          <div style="padding:24px 0;font-size:21px;color:#9BACBF;line-height:1.4">Phase power, voltage, current and frequency registers are not in this reading (meterDataset: complete). Identity and serial registers are never shown. Values keep API precision; primary panels round to 1 decimal W / 3 decimals kWh.</div>
+          <div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:21px;color:#9BACBF"><span>Sample 14:08:42 · received 14:08:43</span><span>3 of 3 registers</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="scale150" style="display:flex;flex-direction:column;gap:24px">
+      <div><div style="font-size:20px;font-weight:600;letter-spacing:.06em;color:#6B7280">TEXT SCALE 150% · compact plate</div><div style="font-size:36px;font-weight:600;margin-top:6px">Columns stack; panel grows to 0.60 × 0.62 m</div></div>
+      <div style="width:900px;height:930px;background:#131D30;border:2px solid #64748B;border-radius:18px;padding:36px;color:#E8EEF8;display:flex;flex-direction:column;gap:24px;position:relative">
+        <div style="position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:180px;height:48px;border-radius:0 0 9px 9px;background:#19253A;border:2px solid #64748B;border-top:none;display:flex;align-items:center;justify-content:center;gap:6px"><span style="width:48px;height:3px;border-radius:2px;background:#9BACBF"></span><span style="font-size:18px;color:#9BACBF">Move</span></div>
+        <div style="display:flex;align-items:center;gap:16px;margin-top:20px;flex-wrap:wrap"><span style="font-size:37px;font-weight:600">MeterLens</span><span style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:37px;color:#4ADE80"><span style="width:24px;height:24px;border-radius:50%;background:#4ADE80"></span>Fresh · 2 s</span></div>
+        <div><div style="font-size:31px;color:#9BACBF">Current power</div><div style="display:flex;align-items:baseline;gap:16px;margin-top:8px"><span style="font-size:99px;font-weight:600;line-height:1;color:#F59E0B">742.0</span><span style="font-size:44px;color:#9BACBF">W</span></div><div style="font-size:37px;margin-top:12px">Drawing from grid</div></div>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1;background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px"><div style="font-size:31px;color:#9BACBF">Imported</div><div style="font-size:40px;font-weight:600;color:#38BDF8;margin-top:4px">1240.520</div><div style="font-size:28px;color:#9BACBF">kWh total</div></div>
+          <div style="flex:1;background:#19253A;border:2px solid #64748B;border-radius:9px;padding:16px 24px"><div style="font-size:31px;color:#9BACBF">Exported</div><div style="font-size:40px;font-weight:600;color:#4ADE80;margin-top:4px">12.310</div><div style="font-size:28px;color:#9BACBF">kWh total</div></div>
+        </div>
+        <div style="margin-top:auto;display:flex;gap:12px">
+          <div style="flex:1;height:96px;border-radius:9px;background:#19253A;border:2px solid #64748B;font-size:37px;font-weight:600;display:flex;align-items:center;justify-content:center">Expand graph</div>
+          <div style="width:96px;height:96px;border-radius:9px;background:#19253A;border:2px solid #64748B;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px"><span style="width:34px;height:4px;background:#E8EEF8"></span><span style="width:34px;height:4px;background:#E8EEF8"></span><span style="width:34px;height:4px;background:#E8EEF8"></span></div>
+        </div>
+      </div>
+      <div style="font-size:19px;line-height:1.4;color:#3B4252;max-width:900px">Sparkline and source badge move to the Menu page at 150%. Nothing clips or auto-shrinks; Reposition lives in the menu. 125% keeps two columns with the sparkline reduced to 96 px.</div>
+    </div>
+  </div>
+
+
+</section>
+
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const G = '#4ADE80', Y = '#FBBF24', R = '#F87171', P = '#C4B5FD', M = '#9BACBF', B = '#64748B', T = '#E8EEF8', A = '#F59E0B';
+    const pts = '0,18 5,17 9,19 14,16 18,17 23,15 27,16 32,14 36,15 41,12 45,13 50,11 54,12 59,10 63,11 68,9 72,10 77,8 81,9 86,7 90,8 95,6 100,7';
+    const spike = '0,26 8,25 16,26 24,25 32,24 40,25 48,24 56,25 60,8 68,4 76,5 84,3 92,4 100,3';
+    const base = { trim: B, src: 'Meter', srcColor: M, srcBorder: B, powerColor: A, dirColor: T, imp: '1240.520', exp: '12.310', yTop: '800', plot: true, noPlot: false, plotColor: A, points: pts, plotLabel: 'Now · 24 samples', plotRange: '14:07:30 → 14:08:42', btn1: 'Expand graph', btn2: 'Reposition', btn2Border: B, btn2Color: T, ribbon: false };
+    const states = [
+      { ...base, title: 'FRESH · normal live', color: G, badge: 'Fresh · 2 s ago', power: '742.0', dir: 'Drawing from grid', note: 'Fresh only while effective age ≤ staleAfterSeconds (30). Direction text follows the ±5 W convention. Pulse allowed on each distinct sample.' },
+      { ...base, title: 'LOADING · first request', color: M, badge: 'Connecting…', src: 'Source unknown', power: '—', powerColor: M, dir: 'Waiting for the first reading', dirColor: M, imp: '—', exp: '—', yTop: '', plot: false, noPlot: true, plotLabel: 'Now', plotRange: 'No samples this session', btn2: 'Reposition', note: 'Static placeholders, no zeros, no pulse, no direction claim. Place dashboard and Demo remain available from the menu.' },
+      { ...base, title: 'STALE · API reachable', color: Y, badge: 'Stale · 45 s ago', power: '742.0', dir: 'Drawing from grid · last known', dirColor: M, plotColor: Y, plotLabel: 'Now · 24 samples · frozen', plotRange: 'last sample 14:08:42', btn2: 'Retry', note: 'Last-known values retained and greyed direction text. Age keeps counting from freshness.ageSeconds + elapsed. Pulses stop. Retry re-polls but cannot make an old sample fresh.' },
+      { ...base, title: 'DISCONNECTED · timeout / HTTP failure', trim: R, color: R, badge: 'Disconnected · last received 14:08:43', power: '742.0', powerColor: M, dir: 'Last known · 2 min 10 s ago', dirColor: M, plotColor: M, plotLabel: 'Now · 24 samples · frozen', plotRange: 'retrying in 12 s', btn1: 'Retry now', btn2: 'Use demo', btn2Border: P, btn2Color: P, note: 'Values frozen and de-emphasised; capped backoff 3/6/12/30 s shown. History retained. “Use demo” is offered explicitly, never switched silently. Latest 404 instead reads “No meter readings yet”.' },
+      { ...base, title: 'SIMULATED · demo, high-usage entry', trim: P, color: P, badge: 'SIMULATED · Fresh · 1 s ago', src: 'SIMULATED', srcColor: P, srcBorder: P, power: '2400.0', dir: 'Drawing from grid · High usage', imp: '0.482', exp: '0.000', yTop: '2500', points: spike, plotLabel: 'Demo · 14 samples', plotRange: 'demo: buffer only', ribbon: true, note: 'Purple trim, ribbon and source badge on every surface, plot and tooltip. Separate demo: buffer, nothing written. Two consecutive samples over T = 2000 W set High usage; a single spike would not.' },
+      { ...base, title: 'UNAVAILABLE · partial quality', color: G, badge: 'Fresh · 3 s ago', src: 'Meter · partial', power: '—', powerColor: M, dir: 'Power not in this reading', dirColor: M, plot: false, noPlot: true, yTop: '', plotLabel: 'Now · 23 valid samples', plotRange: 'line broken at null', btn2: 'Details', note: 'quality.status = partial: valid totals still display, power is “—” with a reason, no direction text, no pulse, line breaks across the null. Invalid payloads instead read “Reading unavailable” and keep the prior valid sample explicitly as last-known.' }
+    ];
+    const dirs = [
+      { id: '1a', href: '#1a', name: 'Instrument plate — states apply to all three; shown on 1a chrome' }
+    ];
+    const frames = [
+      { n: 1, title: 'Summon menu', text: 'Explicit Menu action brings the world-locked setup menu into view 1.0 m ahead, ~10° below eye level. It does not follow the head.', motion: 'Fade in ≤ 200 ms. Reduced motion: instant.', marker: false, tether: false, panel: false, menu: true, ray: false, toolbar: false, dialog: false },
+      { n: 2, title: 'Place — point at the meter', text: '“Point at the meter. Adjust position, then Confirm.” Ray sets the marker; the compact panel previews at 0.45 m left, 0.15 m up, facing the user with roll locked. Paged toolbar: Left/Right, Raise/Lower, Nearer/Further in 5 cm steps.', motion: 'Preview follows ray at frame rate; no smoothing lag over 100 ms.', marker: true, markerStyle: 'dashed', tether: true, tetherLeft: 500, tetherWidth: 150, panel: true, px: 200, py: 90, pw: 300, ph: 210, pBorder: '#7DD3FC', pStyle: 'dashed', pOpacity: .7, railBg: '#131D30', railBorder: '#3B475C', ray: true, rayLeft: 60, rayTop: 400, rayLen: 620, rayRot: -16, toolbar: true, dialog: false, menu: false },
+      { n: 3, title: 'Confirm', text: 'Session anchor pose and panel offset are stored. Marker becomes solid, panel becomes opaque, orientation freezes. Cancel restores the prior pose or returns to setup.', motion: '180 ms marker settle (dashed → solid, 1.1× → 1×). Reduced motion: static confirmed marker.', marker: true, markerStyle: 'solid', tether: true, tetherLeft: 500, tetherWidth: 150, panel: true, px: 200, py: 90, pw: 300, ph: 210, pBorder: '#64748B', pStyle: 'solid', pOpacity: 1, railBg: '#19253A', railBorder: '#64748B', ray: false, toolbar: false, dialog: false, menu: false },
+      { n: 4, title: 'Grab the rail / Move', text: 'Ray-select the top rail (120 × 32 mm, 16 mm capture depth) or press Move. Only the panel offset changes; marker stays on the meter and the tether stretches. Poses nearer than 0.50 m snap back.', motion: 'Rail turns #7DD3FC on hover, fills on grab. Panel follows hand 1:1, no inertia.', marker: true, markerStyle: 'solid', tether: true, tetherLeft: 440, tetherWidth: 210, panel: true, px: 140, py: 150, pw: 300, ph: 210, pBorder: '#64748B', pStyle: 'solid', pOpacity: 1, railBg: '#7DD3FC', railBorder: '#7DD3FC', ray: true, rayLeft: 40, rayTop: 420, rayLen: 360, rayRot: -42, toolbar: false, dialog: false, menu: false },
+      { n: 5, title: 'Expand graph', text: 'Compact panel becomes the 0.90 × 0.60 m inspection panel from the same offset; marker and tether stay. Return to compact collapses to the stored offset. Both views read one data buffer.', motion: '250–350 ms eased scale + reflow, no overshoot. Reduced motion: instant switch or ≤ 100 ms fade.', marker: true, markerStyle: 'solid', tether: true, tetherLeft: 545, tetherWidth: 105, panel: true, px: 95, py: 60, pw: 450, ph: 300, pBorder: '#64748B', pStyle: 'solid', pOpacity: 1, railBg: '#19253A', railBorder: '#64748B', ray: false, toolbar: false, dialog: false, menu: false },
+      { n: 6, title: 'Reposition the origin', text: 'Reposition re-enters placement for the marker only; the panel keeps its relative offset as a dashed preview. Confirm/Cancel as in frame 2.', motion: 'Same as placement.', marker: true, markerStyle: 'dashed', tether: true, tetherLeft: 500, tetherWidth: 150, panel: true, px: 200, py: 90, pw: 300, ph: 210, pBorder: '#7DD3FC', pStyle: 'dashed', pOpacity: .7, railBg: '#131D30', railBorder: '#3B475C', ray: true, rayLeft: 60, rayTop: 400, rayLen: 620, rayRot: -16, toolbar: true, dialog: false, menu: false },
+      { n: 7, title: 'Reset anchor', text: 'Asks confirmation, clears pose and returns to placement. Readings and meter counters are untouched. Tracking loss cancels any manipulation and shows a recovery prompt instead of auto-confirming.', motion: 'Dialog 30 mm toward viewer; no shake, no flash.', marker: true, markerStyle: 'solid', tether: true, tetherLeft: 500, tetherWidth: 150, panel: true, px: 200, py: 90, pw: 300, ph: 210, pBorder: '#64748B', pStyle: 'solid', pOpacity: .5, railBg: '#19253A', railBorder: '#64748B', ray: false, toolbar: false, dialog: true, menu: false }
+    ];
+    const pulses = [
+      { t: '0 ms — new sampleId', text: 'Distinct sample validated. Marker outline brightens (3 → 4 px). Panel unchanged.', ring: '3px solid #F59E0B', ringGlow: '0 0 0 4px rgba(245,158,11,.35)', dot: false, panelBorder: B, glow: 'none', age: 'Fresh · 3 s', watts: '742.0' },
+      { t: '150 ms', text: 'A single 14 mm dot leaves the marker along the tether. One active pulse max; a queued sample replaces, never stacks.', ring: '3px solid #F59E0B', ringGlow: 'none', dot: true, dotX: 440, panelBorder: B, glow: 'none', age: 'Fresh · 3 s', watts: '742.0' },
+      { t: '400 ms', text: 'Dot reaches the panel edge. Path stays on the tether, away from the user’s face.', ring: '3px solid #F59E0B', ringGlow: 'none', dot: true, dotX: 350, panelBorder: B, glow: 'none', age: 'Fresh · 3 s', watts: '742.0' },
+      { t: '450 ms', text: 'Panel border takes a 100 ms focus-colour flash. Value updates directly to the measured figure — no count-up through invented numbers.', ring: '3px solid #F59E0B', ringGlow: 'none', dot: false, panelBorder: '#7DD3FC', glow: '0 0 0 3px rgba(125,211,252,.35)', age: 'Fresh · 0 s', watts: '758.0' },
+      { t: '600 ms — idle', text: 'Back to rest. A repeated poll with the same sampleId changes nothing. Same wattage with a new sampleId still pulses.', ring: '3px solid #F59E0B', ringGlow: 'none', dot: false, panelBorder: B, glow: 'none', age: 'Fresh · 1 s', watts: '758.0' }
+    ];
+    // ---- turn 2: tether spec ----
+    const C = '#7DD3FC';
+    const tetherSpec = [
+      { title: 'Placement preview', text: 'Dashed, 50 % opacity, 3 px. Marker ring dashed. Node hollow. Follows the ray each frame.', color: C, width: 3, opacity: .5, dash: '14 12', nodeR: 8, nodeFill: 'none', nodeOpacity: .6, halo: 0, markerDash: '8 6', markerOpacity: .7, plateOpacity: .6 },
+      { title: 'Confirmed · idle', text: 'Solid soft cyan #7DD3FC at 70 %, 3 px. Node 8 px filled. Marker solid with a 12 % halo. Frozen until the rail is held.', color: C, width: 3, opacity: .7, dash: 'none', nodeR: 8, nodeFill: C, nodeOpacity: .9, halo: .12, markerDash: 'none', markerOpacity: 1, plateOpacity: 1 },
+      { title: 'Hover / grab', text: 'Rail, tether and node go to 100 % #7DD3FC, 4 px with a 16 px soft glow; node grows to 11 px. Updates continuously during the move.', color: C, width: 4, opacity: 1, dash: 'none', nodeR: 11, nodeFill: C, nodeOpacity: 1, halo: .2, markerDash: 'none', markerOpacity: 1, plateOpacity: 1 },
+      { title: 'Tracking lost', text: 'Structural grey #64748B, dashed and 40 %. Marker faded. Explicit recovery prompt on the plate. Not a data state — freshness stays inside the plate.', color: '#64748B', width: 3, opacity: .4, dash: '28 22', nodeR: 8, nodeFill: 'none', nodeOpacity: .5, halo: 0, markerDash: '8 6', markerOpacity: .5, plateOpacity: .75 }
+    ];
+    const ticks = (cx) => ({ mcx: cx, mtx1: cx - 48, mtx2: cx - 30, mtx3: cx + 30, mtx4: cx + 48 });
+    const idle = { compact: true, cx: 660, cy: 120, cOpacity: 1, cStyle: 'solid', cBorder: B, railBg: '#19253A', railBorder: B, railText: M, railLabel: 'Move', railGlow: 'none', moveBorder: B, moveColor: T, expanded: false, ghost: false, toolbar: false, recovery: false, ray: false, tetherGlow: false, mx: 1650, ...ticks(1785), d: 'M1748,660 C1680,660 1640,600 1560,600', tColor: C, tWidth: 3, tOpacity: .7, tDash: 'none', nx: 1560, ny: 600, nR: 8, nFill: C, nOpacity: .9, mHalo: .12, mColor: C, mDash: 'none', mOpacity: 1, settle: false };
+    const frames2 = [
+      { ...idle, n: 1, title: 'Initial meter-point placement', text: 'From the setup menu the user presses Place dashboard, then points the controller or hand ray at the meter’s display face. A dashed cyan reticle sits where the ray lands; the compact plate previews at 0.45 m left / 0.15 m up, facing the user with roll locked. A dashed, half-transparent conduit already joins the two so the relationship is legible before commit.', spec: 'Reticle: 0.05 m ring, 3 px #7DD3FC dashed, four 18 px ticks, centre dot. Nothing is recognised or segmented — the ring marks a user-chosen point. Toolbar offers Left/Right, Raise/Lower, Nearer/Further in 5 cm steps and Confirm/Cancel. Nearer/Further is the only depth control when no room mesh hit exists.', cOpacity: .55, cStyle: 'dashed', cBorder: C, railBg: '#131D30', railBorder: '#3B475C', tOpacity: .5, tDash: '14 12', nFill: 'none', nOpacity: .6, mHalo: 0, mDash: '8 6', mOpacity: .8, toolbar: true, ray: true, rx1: 260, ry1: 1230, rx2: 1785, ry2: 660, rcx: 215, rcy: 1200, rrot: -69 },
+      { ...idle, n: 2, title: 'Placement confirmation', text: 'Confirm stores the session anchor pose and the plate offset. The reticle turns solid and gains its halo, the plate becomes opaque and its orientation freezes, and the conduit fills to the idle 70 % cyan.', spec: '180 ms marker settle: outer 46 px ring fades from 40 % to 0 while the reticle scales 1.1× → 1×. Plate fades 55 % → 100 % over the same 180 ms. Reduced motion: static confirmed state. Cancel restores the prior pose or returns to setup.', cOpacity: .9, settle: true },
+      { ...idle, n: 3, title: 'Compact plate beside the meter · idle', text: 'World-locked. Node sits on the right edge (nearest the marker) at the marker’s height clamped inside the edge. Freshness, source and connection are inside the plate; the conduit colour is the same in Fresh, Stale and Disconnected.', spec: 'Compact 0.60 × 0.42 m, clearance ≥ 0.10 m from the meter housing. Footer: Expand graph (primary size), Move, Reposition, Menu. Move is the controller-accessible equivalent of grabbing the rail.' },
+      { ...idle, n: 4, title: 'Dragging the plate · meter origin fixed', text: 'The user ray-selects the machined top rail (or presses Move and steers with the ray). The plate follows 1:1 with roll kept level; the marker does not move. The conduit re-routes every frame: node slides along the nearest edge and the curve re-tangents so it never crosses plate content. On release the plate is world-locked at the new pose and re-faces the user once.', spec: 'Rail, node and conduit at 100 % #7DD3FC, 4 px + 16 px glow. Move button shown Selected while active. Previous pose shown here as a grey dashed ghost for reference only (not rendered on device). Poses closer than 0.50 m or behind the marker are snapped back; nothing is auto-confirmed on tracking loss.', cx: 300, cy: 560, railBg: C, railBorder: C, railText: '#0B1220', railLabel: 'Move', railGlow: '0 0 0 4px rgba(125,211,252,.35)', moveBorder: C, moveColor: C, ghost: true, tetherGlow: true, d: 'M1748,660 C1610,690 1380,690 1200,660', tOpacity: 1, tWidth: 4, nx: 1200, ny: 660, nR: 11, nOpacity: 1, mHalo: .2, ray: true, rx1: 120, ry1: 300, rx2: 750, ry2: 562, rcx: 75, rcy: 270, rrot: -112 },
+      { ...idle, n: 5, title: 'Expanded graph · conduit retained', text: 'Expand grows the plate to 0.90 × 0.60 m from the same offset. The node re-clamps onto the taller right edge at the marker’s height, so the conduit becomes nearly straight. Return to compact collapses to the stored offset; Move and the rail behave identically.', spec: '250–350 ms eased reflow, no overshoot; conduit endpoints interpolate with the edge. Reduced motion: instant switch or ≤ 100 ms fade. Marker and conduit are never hidden by the larger plate — clearance is preserved by the offset rule.', compact: false, expanded: true, d: 'M1748,660 C1700,672 1620,672 1560,660', nx: 1560, ny: 660 },
+      { ...idle, n: 8, title: 'Tracking loss and recovery', text: 'When head/room tracking drops, any grab is cancelled, pulses pause and the conduit falls to a dashed structural grey. A recovery prompt appears on the plate. Data inside the plate keeps updating with its own freshness; nothing is relabelled. If the pose cannot be recovered the prompt asks for replacement.', spec: 'Conduit #64748B, 40 %, 28/22 dash. Marker faded to 50 %. Plate at 75 %. Prompt 30 mm toward the viewer. Recovery: conduit returns to idle cyan over 200 ms, no pulse replay for samples missed during loss.', cOpacity: .75, tColor: '#64748B', tOpacity: .4, tDash: '28 22', nFill: 'none', nOpacity: .5, mColor: '#64748B', mHalo: 0, mDash: '8 6', mOpacity: .5, recovery: true },
+      { ...idle, n: '9L', title: 'Left-side placement (default)', text: 'Plate centre 0.45 m left and 0.15 m above the marker. Node on the right edge. Identical to frame 3; shown here as the pair to 9R.', spec: 'Default when the meter has clear wall space to its left. Toolbar Left/Right flips the side in one step.' },
+      { ...idle, n: '9R', title: 'Right-side placement', text: 'Same plate, same content order; only the offset mirrors. Node moves to the left edge and the conduit enters from the left. No layout mirroring is needed for 1a — one of the reasons it was selected.', spec: 'Node: left edge, marker height clamped. Sparkline and buttons unchanged. Rail stays centred on the top edge.', mx: 330, ...ticks(465), cx: 690, d: 'M502,660 C570,660 610,600 690,600', nx: 690, ny: 600 }
+    ];
+    const pf = (o) => ({ trim: B, glow: 'none', badgeColor: G, badge: 'Fresh · 3 s', watts: '742.0', sub: 'Drawing from grid', high: false, ribbon: false, nodeGlow: 'none', halo: .12, dot: false, dotX: 0, dotY: 0, dotR: 7, dotR2: 12, dotColor: A, ...o });
+    const pulseBoards = [
+      { eyebrow: 'BOARD 6 · NORMAL SAMPLE PULSE · 600 ms · max one active', title: 'A distinct new reading arrives', text: 'Gate: anchor placed + tracking valid + fresh valid powerW + new (meterId, sampleId), else (meterId, timestamp). First latest response is baseline only. Repeated polls, history load, reconnect backlog and source switches never pulse. The dot means “update received”, not current direction; export readings keep green text and the same cue.', frames: [
+        pf({ t: '0 ms — sampleId changed', text: 'Marker halo lifts from 12 % to 25 % for 100 ms. Plate unchanged; old value still shown.', halo: .25 }),
+        pf({ t: '150 ms', text: 'One 14 px amber dot leaves the marker along the conduit. A second sample arriving now replaces the dot; nothing queues.', dot: true, dotX: 552, dotY: 176 }),
+        pf({ t: '400 ms', text: 'Dot approaches the node. Path is the conduit itself, so it stays away from the face and outside the plate.', dot: true, dotX: 452, dotY: 152 }),
+        pf({ t: '450 ms', text: 'Dot is absorbed at the node; node glows for 100 ms and the plate border flashes focus cyan once. Value switches directly 742.0 → 758.0, no count-up.', trim: C, glow: '0 0 0 3px rgba(125,211,252,.35)', nodeGlow: 'drop-shadow(0 0 6px #7DD3FC)', badge: 'Fresh · 0 s', watts: '758.0' }),
+        pf({ t: '600 ms — idle', text: 'Rest. A repeated poll with the same sampleId changes nothing. A new sampleId with identical wattage still pulses.', badge: 'Fresh · 1 s', watts: '758.0' }),
+        pf({ t: 'Reduced motion', text: 'No travelling dot. Marker halo and node brighten together for 150 ms, then the value and timestamp update. Same information, no movement.', halo: .3, nodeGlow: 'drop-shadow(0 0 6px #7DD3FC)', badge: 'Fresh · 0 s', watts: '758.0' })
+      ] },
+      { eyebrow: 'BOARD 7 · SIMULATED HIGH-LOAD SPIKE · 800 ms · once on entry', title: 'Demo threshold crossing, labelled everywhere', text: 'Demo source (quality.source: simulator, isSimulated: true, demo: IDs) with the SIMULATED ribbon and purple trim on the plate at all times. High usage enters when two consecutive distinct fresh samples exceed T = 2000 W (user-set, off by default); it clears after two below 1800 W. The stronger cue fires once on entry; afterwards only the badge persists — no flashing, no loop. Export magnitude never triggers it.', frames: [
+        pf({ t: '0 ms — 2nd sample over T', text: 'Sample 1 (2380 W) already pulsed normally. Sample 2 (2400 W) satisfies the two-sample dwell: entry begins.', trim: P, ribbon: true, badgeColor: P, badge: 'SIMULATED · Fresh · 3 s', watts: '2380.0', halo: .25 }),
+        pf({ t: '200 ms', text: 'Purple dot at 1.5× radius (20 px) travels the same conduit at the same speed. Conduit colour itself does not change.', trim: P, ribbon: true, badgeColor: P, badge: 'SIMULATED · Fresh · 3 s', watts: '2380.0', dot: true, dotX: 540, dotY: 174, dotR: 10, dotR2: 18, dotColor: P }),
+        pf({ t: '500 ms', text: 'Dot reaches the node.', trim: P, ribbon: true, badgeColor: P, badge: 'SIMULATED · Fresh · 3 s', watts: '2380.0', dot: true, dotX: 440, dotY: 151, dotR: 10, dotR2: 18, dotColor: P }),
+        pf({ t: '600 ms', text: 'Plate border flashes purple once (150 ms); value updates to 2400.0; High usage badge appears beside the direction text.', trim: P, ribbon: true, badgeColor: P, badge: 'SIMULATED · Fresh · 0 s', watts: '2400.0', high: true, glow: '0 0 0 4px rgba(196,181,253,.4)', nodeGlow: 'drop-shadow(0 0 8px #C4B5FD)' }),
+        pf({ t: '800 ms — held', text: 'Steady state: badge persists, subsequent samples use the normal amber pulse. Stale/disconnect shows “Last known high usage”.', trim: P, ribbon: true, badgeColor: P, badge: 'SIMULATED · Fresh · 2 s', watts: '2410.0', high: true }),
+        pf({ t: 'Reduced motion', text: 'No dot. Marker halo and node brighten purple for 150 ms; badge appears. High-load never overrides the reduced-motion preference.', trim: P, ribbon: true, badgeColor: P, badge: 'SIMULATED · Fresh · 0 s', watts: '2400.0', high: true, halo: .3, nodeGlow: 'drop-shadow(0 0 8px #C4B5FD)' })
+      ] }
+    ];
+    return { states, dirs, frames, pulses, tetherSpec, frames2, pulseBoards };
+  }
+}
+</script>
+</body>
+</html>
