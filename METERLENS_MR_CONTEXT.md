@@ -4,6 +4,85 @@
 
 ## Document status
 
+- Last updated: 2026-09-06 (Europe/Berlin).
+- Repository: `https://github.com/harjeetks3/smart-meter`.
+- Inspected HEAD: `6e5c48c` (`fix dashboard Firestore read usage`); Phase 0–2 implementation is committed in `2e582f5`.
+- At the start of this documentation session, `unity/` was untracked; no tracked source modifications were reported. Preserve the copied Unity project. This session does not stage, commit or push it.
+- Unity now exists at `unity/MeterLensMR`. The developer reported successful Quest 3 passthrough, common-object detection and cube grabbing on 2026-09-06. See the recorded [Unity context](unity/MeterLensMR/METERLENS_UNITY_CONTEXT.md); this session inspected saved files, not the live editor or headset.
+- The original working project was copied from Downloads into this repository. A device test of this exact copied checkout has not been independently established here.
+- MeterLens manual placement, native dashboard, REST integration and persistent anchors remain planned. Generic object detection is not electricity-meter recognition.
+- Deployment state, cloud-key rotation and historical-data coverage were not reverified. Earlier cloud/security observations below are retained as dated evidence, not a new claim that owner actions remain undone.
+- Shared UI design handoff: [docs/meterlens/DESIGN_BRIEF.md](docs/meterlens/DESIGN_BRIEF.md), [UI_SPEC.md](docs/meterlens/UI_SPEC.md), [DESIGN_TOKENS.md](docs/meterlens/DESIGN_TOKENS.md), [HANDOFF.md](docs/meterlens/HANDOFF.md), [exports/README.md](docs/meterlens/exports/README.md). Physical UI values are proposed targets pending Quest validation.
+
+## Current source-of-truth order
+
+1. Current code and `docs/API_V1.md` for the implemented wire contract; a fresh deployment check is required before claiming remote availability.
+2. Dated Unity editor/device evidence in `unity/MeterLensMR/METERLENS_UNITY_CONTEXT.md`; distinguish developer reports from tests performed in the current session.
+3. This current snapshot for cross-project status and the shared handoff for proposed work.
+4. Preserved historical audits and older proposals below. They must not override the current snapshot.
+
+## Current repository and data flow
+
+```text
+smart-meter/
+├── api/                         # Legacy ingestion and v1 latest/history/capabilities
+├── index.js                     # Local Express wrapper
+├── index.html                   # Existing web dashboard
+├── meter.cjs / meter-obis.cjs    # Serial acquisition and guarded OBIS mapping
+├── docs/API_V1.md               # Actual read contract
+├── docs/meterlens/              # Shared native MR design handoff
+└── unity/MeterLensMR/
+    ├── Assets/Scenes/SampleScene.unity
+    ├── Packages/
+    ├── ProjectSettings/
+    └── METERLENS_UNITY_CONTEXT.md
+```
+
+Holley DTZ541 → Bayha SA0013 USB serial head → `meter.cjs` → Firestore → v1 REST → web dashboard / planned Unity adapter. Serial port is environment-configurable (`METER_SERIAL_PORT`); the physical test used COM5, while the code retains a macOS-style fallback path. Default acquisition interval is 10 seconds, default baud 9600. Phase 2 persists guarded optional fields and recognised safe raw OBIS values; unavailable values remain null.
+
+Both local Express and Vercel-compatible handlers expose:
+
+- `GET /api/v1/readings/latest`: one normalized reading, no-store.
+- `GET /api/v1/readings?from=<ISO>&to=<ISO>&limit=<1-1000>&order=<asc|desc>`: bounded history and cumulative-register delta summary.
+- `GET /api/v1/capabilities`: observed field/per-phase availability, REST polling and limits.
+
+Unity should use v1 directly: `powerW`, `energyImportTotalKwh`, `energyExportTotalKwh`, ISO `timestamp`, `sampleId`, `quality`, `freshness`, optional `phasePowerW`, `voltageV`, `currentA`, `frequencyHz` and `rawObis`. Do not build a legacy Firestore timestamp adapter first. Read APIs are public for the current demo; no Firebase Admin credential or ingestion token belongs in Unity.
+
+Current browser source loads bounded v1 history once, polls only latest every 10 seconds and merges distinct readings, with an explicit Load older records action. Empty selected ranges no longer fall back to unrelated data. Its visual palette is reusable, but its 20-second freshness heuristic and cumulative-register averages are not the MR contract. Use v1 freshness (currently 30 seconds) and interval deltas instead.
+
+The API advertises a 3-second latest poll recommendation, not a 3-second meter sampling guarantee. No WebSocket/SSE exists. History has no cursor, server-side daily aggregation or full-period coverage guarantee. `summary.isComplete` checks deltas/resets within returned samples, not complete coverage of the requested day/month.
+
+## Current capability and Unity baseline
+
+| Area | Current evidence | MR design consequence |
+|---|---|---|
+| Total watts and cumulative import/export | Physical complete-INFO capture and v1 mapping verified in Phase 2 | Can bind native readouts |
+| Phase power, voltage, current, frequency | Guarded parser/API support exists; no values in the real capture | Unavailable in real UI; only explicitly simulated demo values |
+| Safe raw OBIS subset | Phase 2 stores/exposes recognised electrical registers | Raw view can use actual map; legacy records may have null |
+| Historical usage | Bounded API with register deltas | Label returned coverage; do not promise complete 7/30-day totals |
+| Passthrough and interactions | Developer-reported Quest success, including cube grab | Preserve as known-good baseline; new UI comfort still needs testing |
+| Object detection | Working 80-class COCO demo; no meter class | Separate optional feature; never use BoxData as energy data |
+| Manual/persistent anchor and MR data UI | Not implemented in inspected project scripts | Next native build work; session-only placement before persistence |
+
+Pinned saved configuration: Unity **6000.3.7f1**, Meta XR **83.0.4**, OpenXR **1.16.1**, Meta OpenXR **2.2.0**, Inference Engine **2.2.1**, URP **17.3.0**. The inference downgrade resolved the model import; Meta OpenXR resolved DepthAPI validation. Do not casually upgrade either. The recorded Android setup report has 108 tasks and only two outstanding Recommended Platform-SDK checks, no Required issues.
+
+Scene `Assets/Scenes/SampleScene.unity` contains the camera/interaction rig, passthrough, cube, MRUK/RoomModel, camera access and object detection plus lighting. Camera permission grant behaviour is recorded in the Unity context; denial/permanent denial and sustained frame rate/thermals remain untested. No new permission or performance test was run here.
+
+## Current phase status and next actions
+
+- Phase 0–2 code is committed; physical Phase 2 capture acceptance is recorded. Confirm external security/deployment actions with the owner rather than inferring their state from old notes.
+- Phase 3 basic Quest smoke test passed by developer report. Target-frame-rate and comprehensive input/recovery acceptance are not yet measured.
+- Phases 4–7 (placement, dashboard/data, spatial effects, persistence/polish) remain implementation work. The UI handoff now specifies their MVP behaviour without implementing it.
+- First verify the copied Unity project, then review/approve the Claude Design handoff. Implement manual placement and compact native panel with labelled fixtures before integrating v1 REST.
+- The Unity context's older next-task proposal to wire detection events into the dashboard is not the plan for meter data: use manual anchoring plus REST. Keep generic detection separate. That file is left unchanged by this documentation-only task.
+- Agree on file ownership between Claude Design, Unity Claude agent and Codex via `docs/meterlens/HANDOFF.md`; one writer per path. Do not change scene/package versions as incidental design work.
+
+## Historical audit and planning snapshot — superseded where noted above
+
+The following material, from the original document status through the historical immediate actions and decisions, is retained as an audit/planning record, with headings labelled historical and body text preserved. Statements such as “Unity not created”, “not committed”, legacy-first DTOs and blocked raw OBIS describe earlier stages, not current instructions. The dated session log at the end also remains preserved. Use the current snapshot and design handoff for new work.
+
+### Historical document status
+
 - Last updated: 2026-07-15 (Europe/Berlin)
 - Repository: `https://github.com/harjeetks3/smart-meter`
 - Local branch at audit: `main`
@@ -14,7 +93,7 @@
 - Unity project status: not created yet.
 - Project name: **MeterLens MR**
 
-## Source-of-truth order
+## Historical source-of-truth order
 
 When facts conflict, use this order:
 
@@ -78,7 +157,7 @@ The following local PDFs were reviewed through text extraction and rendered-page
 
 Important distinction: ordinary passthrough presentation does not provide the app with camera frames. Manual placement beside the visible meter does not need camera access. Automatic meter recognition would be a separate later feature using the Passthrough Camera API, permissions, privacy handling, and a CV model.
 
-## Verified repository structure
+## Historical verified repository structure
 
 The repository is a small JavaScript deployment, not a framework-based frontend plus a separate long-running backend.
 
@@ -112,7 +191,7 @@ Phase 1 additionally added `api/firebase.js`, `api/readings.js`,
 wrappers, `docs/API_V1.md`, a sanitized deployed-response fixture, and v1
 normalization/handler tests.
 
-## Actual current data flow
+## Historical data flow before the current corrections
 
 ```mermaid
 flowchart LR
@@ -142,7 +221,7 @@ flowchart LR
 
 The physical INFO interface pushes once per second, but the current application asks the transport for a sample every 10 seconds. The deployed dataset also showed a typical 10-second gap.
 
-## Active API contract
+## Historical API audit (current contract: docs/API_V1.md)
 
 ### `GET /api/data`
 
@@ -252,7 +331,7 @@ URL: `https://smart-meter-chi.vercel.app/api/data`
 - HTTP cache header: `public, max-age=0, must-revalidate`.
 - No `Access-Control-Allow-Origin` header was present. A native Android Unity client is not governed by browser CORS, but a browser/WebGL client on another origin would need CORS configuration.
 
-## Frontend behavior and reusable concepts
+## Historical frontend behavior and reusable concepts
 
 `index.html` is the whole frontend. It polls `fetch('/api/data')` every 10 seconds and expects a newest-first array.
 
@@ -272,7 +351,7 @@ Existing UI concepts:
 
 The Quest app should reuse the domain concepts and backend data, not the HTML or SVG rendering.
 
-## Capability matrix
+## Historical capability matrix (superseded by current matrix above)
 
 | Capability | Meter/manual | `meter.cjs` parsed | Firestore/API | Web UI | MR MVP status |
 |---|---:|---:|---:|---:|---:|
@@ -287,7 +366,7 @@ The Quest app should reuse the domain concepts and backend data, not the HTML or
 | Live streaming | Meter pushes | No app stream | REST only | REST polling | Start with REST |
 | Persistent physical anchor | Quest feature | N/A | N/A | N/A | Phase 2 after manual placement |
 
-## Critical issues to handle before publishing or expanding the system
+## Historical issues and follow-ups (external status not reverified)
 
 ### P0 security
 
@@ -338,7 +417,7 @@ The Phase 0 working tree resolves the audit findings in this section:
    rooted in the unmaintained `smartmeter-obis -> request` chain and Google
    client UUID dependencies; npm provides no safe non-breaking resolution.
 
-## Architecture decisions for MeterLens MR
+## Historical architecture decisions and proposals
 
 ### 1. Keep the web app and add a native MR client
 
@@ -461,7 +540,7 @@ MeterReading
 
 Use explicit units in every field name. Keep cumulative totals separate from interval energy.
 
-## Recommended Unity stack
+## Historical recommended Unity stack (current pins above)
 
 - A Meta-supported Unity LTS editor. Pin the exact editor and package versions once the project is created; do not float package versions during the demo phase.
 - Android build target, ARM64, IL2CPP.
@@ -475,7 +554,7 @@ Use explicit units in every field name. Keep cumulative totals separate from int
 
 Meta's passthrough documentation recommends Building Blocks for first integration. Use them to prove passthrough and tracking on-device, then organize generated objects under the project's scene hierarchy.
 
-## Recommended Unity scene hierarchy
+## Historical proposed Unity scene hierarchy (not the current scene)
 
 ```text
 MeterLensScene
@@ -581,7 +660,7 @@ This is manual alignment, not automatic object recognition. The reticle should l
 
 Unavailable tabs may be visible for the planned demo story, but must say what is missing instead of showing zeroes as measurements.
 
-## Build phases and acceptance criteria
+## Historical build plan and acceptance criteria (current progress above)
 
 ### Phase 0 - Secure and make the repository reproducible
 
@@ -712,7 +791,7 @@ Acceptance: relaunch restores the dashboard near the same physical meter, or cle
 
 Platform behavior and package support change. Recheck current official documentation before pinning Unity, Meta XR, OpenXR, Android API, or Vercel WebSocket versions.
 
-## Immediate next actions
+## Historical immediate next actions — not the current task list
 
 1. Revoke/rotate the exposed Firebase service-account key and replace the Vercel/meter-host credentials.
 2. Coordinate the Git-history rewrite and force-push with every repository collaborator.
@@ -722,7 +801,7 @@ Platform behavior and package support change. Recheck current official documenta
 5. Commit the completed local Phase 0-2 work when ready, then begin the Unity
    Quest passthrough smoke test before the final Vercel deployment.
 
-## Decisions that still need explicit confirmation
+## Historical decisions awaiting confirmation at that time
 
 - Exact DTZ541 model suffix. The enabled INFO dataset is confirmed as complete.
 - Whether the manufacturer-specific INFO dataset can or should be enabled for
@@ -907,3 +986,14 @@ Before ending a MeterLens MR work session:
     OBIS keys, and null L1/L2/L3 values.
   - Capabilities used that exact latest sample, enabled power/raw OBIS, and
     kept phase power, voltage, current, and frequency false.
+
+### 2026-09-06 - Shared native MR design handoff and context reconciliation
+
+- Inspected current API docs/handlers, dashboard CSS/read flow, saved Unity packages/editor version and recorded Unity device-test context.
+- Created `docs/meterlens/DESIGN_BRIEF.md`, `UI_SPEC.md`, `DESIGN_TOKENS.md`, `HANDOFF.md` and `exports/README.md`.
+- Added the authoritative current snapshot above; preserved the original audit, proposals and all prior session entries as history.
+- Documented native setup/placement/compact/expanded UI, physical sizing and accessibility targets, real API fields, nullable phases, provenance, stale/offline/demo states, bounded-history caveats and deduplicated pulses.
+- Kept generic object detection separate from meter readings and manual anchoring. No scene, prefab, package, backend, frontend or Unity-context edit.
+- Verification: documentation scope/link/whitespace review and final diff; no live backend query, Unity build or new headset test in this session.
+- Next: verify copied Unity baseline; approve Claude Design reference sheets; assign the first native placement/compact-panel implementation slice.
+- No files staged, committed or pushed.

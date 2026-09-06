@@ -22,3 +22,13 @@ service-account*.json
 [Bb]uilds/
 [Ll]ogs/
 [Uu]ser[Ss]ettings/
+
+# Unity local tools and generated IDE files
+.utmp/
+.vscode/
+.claude/
+*.csproj
+*.sln
+*.slnx
+*.dll
+*.apk
