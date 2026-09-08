@@ -2,9 +2,9 @@
 
 Standalone Meta Quest 3 mixed-reality energy dashboard.
 
-Current: §9 records the session graph/expanded interaction slice. User reports the previous live
-REST build working; new graph visual/Quest acceptance is still pending. Historical sections remain
-below; the duplicate identical §8 entry was consolidated without removing unique evidence.
+Current: §10 records the energy-pulse/Effects slice. User reports the prior live REST and
+compact/expanded graph versions working. New pulse controls, motion and warning device acceptance
+are still pending. Historical sections below retain the evidence available at their own dates.
 Last updated: 2026-09-08. Authoritative project: `C:\Dev\smart-meter\unity\MeterLensMR`.
 Sections 1–7 retain historical editor/device evidence from 2026-09-06. Section 8 records the
 current REST implementation, file/compile checks and remaining device acceptance; those are
@@ -479,7 +479,7 @@ Prior sections are retained as dated history. No files staged, committed or push
 
 ---
 
-## 9. Session graph + expanded interaction — 2026-09-08 (current)
+## 9. Session graph + expanded interaction — 2026-09-08 (previous slice)
 
 ### Implemented
 
@@ -539,3 +539,48 @@ graph replay. Confirm placement before Expand. Build a Development APK for local
 the checklist in docs/meterlens/HANDOFF.md.
 
 Exact new/changed paths are listed in the handoff. No commit or push.
+
+---
+
+## 10. Energy pulse + high-usage effects — 2026-09-08 (current)
+
+- Baseline: clean HEAD a74c8cf. User reports the graph version working. Preserve that baseline,
+  configured API origin, CV-off roots, normal passthrough and existing manual placement/interaction.
+- MeterPulsePolicy is a pure exact-timestamp/dwell state machine: reject equal/older timestamps;
+  first startup/source/recovery sample is a nonanimated baseline. Missing/invalid power cannot
+  pulse. Runtime gates transport freshness continuously, confirmed marker, head tracking, focus,
+  pause and placement/Move states. No catch-up queue. Local Demo uses elapsed time, not fake dates.
+- EnergyPulseSystem subscribes to existing NewReading and graph DemoSample. One reused 8-point
+  LineRenderer samples SpatialTether's current arc-length route. Compact/expanded target changes
+  need no additional source requests. Normal travel 600 ms / 8 mm, high-entry 800 ms / 12 mm.
+  Cyan physical-data cue, purple simulated cue, amber high-entry; direction means data arrival.
+  Travel cancels within 0.50 m of the head. This is not real obstacle detection or a safety system.
+- Optional warning starts Off, threshold 2000 W. Two fresh distinct samples above threshold enter;
+  two below 90% clear. Export magnitude and isolated single spikes do not trigger it. Stronger
+  cue only on entry; static High usage text remains. Interrupted data shows Last known high usage.
+  A small noninteractive label above the meter marker is hidden while spatial tracking is invalid.
+- EnergyEffectsControls clones the existing tested native button style inside both Canvas bounds.
+  Footer Effects opens an opaque body overlay; source/freshness header remains visible and the
+  original detailed connection explanation moves into the overlay footer. All targets 48 mm high.
+  Session-only Pulses On/Off, Reduced Motion, Warning On/Off, threshold ±500 W (500–10000), Demo spike.
+  Reduced Motion cancels travel/marker settle and makes expanded reveal immediate. Pulses Off
+  suppresses motion but not warning evaluation. No new text-scale/high-contrast preference yet.
+- Demo spike is only enabled in local Demo with Warning enabled. Three 125%-threshold samples
+  use the existing 2-second replay, appear in graph/readout and stay SIMULATED. The menu closes
+  to reveal the graph. No stacking, fabricated phases, cumulative-total mutation or backend write.
+  Switching source clears the queued spike, graph and warning baseline. Settings are not persisted.
+- No scene/prefab/package/settings/API/frontend edits are required; controller Start wires the
+  effect automatically. Do not run the old scene builder. No historical tabs in this slice.
+
+### Checks and remaining acceptance
+
+- 42 pure pulse-policy checks + 31 graph + 48 REST checks passed via ignored Logs/RestChecks.
+- 29 backend regression tests passed; no production endpoint was called to test these effects.
+- Runtime/editor compilation against installed Unity 6000.3.7f1 references passed. Menu 7 runs
+  pulse policy checks inside Unity; menu 3 adds effect presence, tether endpoints, motion controls,
+  Demo spike gating and unchanged connection session assertions. Those menus were compiled,
+  not executed here. No new Android/IL2CPP build, visual render or Quest performance measurement.
+- Developer next: follow the current Effects checklist in docs/meterlens/HANDOFF.md. Specifically
+  verify actual ray targeting, overlay occlusion, pulse visibility, motion comfort, tracking/focus
+  loss, stale/offline/recovery and source switching on Quest before starting historical tabs.
+- Exact authored-file inventory is in HANDOFF. No staging, commit or push; historical §§1–9 preserved.

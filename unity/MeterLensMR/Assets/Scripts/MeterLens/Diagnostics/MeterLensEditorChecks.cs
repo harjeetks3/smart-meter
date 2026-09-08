@@ -236,6 +236,29 @@ namespace MeterLens.Diagnostics
             Check(Vector3.Distance(panel.Root.position,compactPose.position)<0.001f && Quaternion.Angle(panel.Root.rotation,compactPose.rotation)<0.01f, "Return restores exact compact pose");
             Check(controller.DataConnection.SourceSessionVersion == sourceSession, "Expansion never restarts data session");
 
+            var effects = controller.EnergyEffects;
+            Check(effects != null, "Energy pulse subscriber created");
+            Check(panel.GetComponent<EnergyEffectsControls>() != null && expanded.GetComponent<EnergyEffectsControls>() != null,
+                "Both panels have native Effects controls");
+            Check(Vector3.Distance(controller.Tether.PulsePosition(0), controller.Tether.StartWorldPosition) < 0.001f
+                && Vector3.Distance(controller.Tether.PulsePosition(1), controller.Tether.NodeWorldPosition) < 0.001f,
+                "Pulse path shares exact tether endpoints");
+            bool previousMotion = effects.ReducedMotion;
+            effects.SetReducedMotion(true);
+            Check(controller.ReducedMotion && controller.Marker.ReducedMotion && !effects.PulseActive,
+                "Reduced motion propagates and immediately cancels travel");
+            effects.SetReducedMotion(previousMotion);
+            effects.SetPulses(false);
+            Check(!effects.PulseActive, "Pulses Off immediately cancels travel");
+            effects.SetPulses(true);
+            effects.SetWarning(true);
+            Check(effects.CanDemoSpike, "Explicit local Demo enables spike control when warning enabled");
+            effects.DemoSpike();
+            Check(effects.SpikePending && !effects.CanDemoSpike, "Demo spike queues once without stacking");
+            effects.SetWarning(false);
+            Check(!effects.Policy.HighUsage, "Disabling warning clears its badge policy");
+            Check(controller.DataConnection.SourceSessionVersion == sourceSession, "Effects controls never restart connection");
+
             Finish();
         }
 

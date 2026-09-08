@@ -18,6 +18,19 @@ namespace MeterLens
         private MeterGraphPoint _selection;
         private string _selectionMessage = "Select the plot, or use Previous / Next";
         private TMP_Text[] _zeroLabels;
+        public event Action<MeterReading, double> DemoSample;
+        public bool DemoSpikePending => _demoSpikeRemaining > 0;
+        private int _demoSpikeRemaining;
+        private double _demoSpikeW;
+
+        public bool QueueDemoSpike(double watts)
+        {
+            if (_connection == null || !_connection.IsDemo || _fixture == null || DemoSpikePending
+                || _fixture.sparklineW == null || _fixture.sparklineW.Length == 0
+                || double.IsNaN(watts) || double.IsInfinity(watts) || watts <= 0) return false;
+            _demoSpikeW = watts; _demoSpikeRemaining = 3;
+            return true;
+        }
 
         public void Initialize(DataConnectionManager connection, SimulatedMeterFixture fixture,
             InstrumentPlatePanel compact, ExpandedGraphPanel expanded, float gapSeconds = 30)
@@ -56,6 +69,7 @@ namespace MeterLens
                 Buffer.Clear(state.IsLocalDemo); _selection = null;
                 _selectionMessage = "Select the plot, or use Previous / Next";
                 _demoIndex = 0; _demoElapsed = 0; _nextDemo = Time.realtimeSinceStartupAsDouble;
+                _demoSpikeRemaining = 0;
             }
             if (!state.IsLocalDemo && (state.State == MeterConnectionState.Offline || state.State == MeterConnectionState.Invalid
                 || state.State == MeterConnectionState.Empty || state.State == MeterConnectionState.Stale)) Buffer.MarkBreak();
@@ -80,15 +94,18 @@ namespace MeterLens
             var values = _fixture.sparklineW;
             if (values == null || values.Length == 0) return;
             double? power = _fixture.hasPower ? (double?)values[_demoIndex % values.Length] : null;
+            if (_demoSpikeRemaining > 0) { power = _demoSpikeW; _demoSpikeRemaining--; }
             _demoIndex++;
             if (power.HasValue && (double.IsInfinity(power.Value) || double.IsNaN(power.Value))) power = null;
             var basis = _fixture.ToReading();
             var reading = new MeterReading(basis.MeterId, "demo:replay:" + _demoIndex, null, null, power,
                 basis.EnergyImportTotalKwh, basis.EnergyExportTotalKwh, "simulator", true,
                 power.HasValue ? "ok" : "partial", "fixture", 0, 30);
-            Buffer.Add(reading, _demoElapsed); _demoElapsed += 2;
+            double elapsed = _demoElapsed;
+            Buffer.Add(reading, elapsed); _demoElapsed += 2;
             BindState(new MeterConnectionSnapshot(MeterConnectionState.Simulated, reading, null, "Demo replay", true));
             Render();
+            DemoSample?.Invoke(reading, elapsed);
         }
 
         private void OnApplicationPause(bool paused)

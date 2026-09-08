@@ -79,6 +79,26 @@ namespace MeterLens
             _dirty = true;
         }
 
+        public Material PulseMaterial => solidLineMaterial;
+
+        /// <summary>Arc-length sample of the current tether; no separate route or per-frame allocation.</summary>
+        public Vector3 PulsePosition(float fraction)
+        {
+            if (_marker == null || _panel == null) return transform.position;
+            if (_dirty || EndpointsChanged()) { Reroute(); _dirty = false; }
+            if (_points == null || _points.Length < 2) return transform.position;
+            float length = 0;
+            for (int i = 1; i < _points.Length; i++) length += Vector3.Distance(_points[i-1], _points[i]);
+            float remaining = Mathf.Clamp01(fraction) * length;
+            for (int i = 1; i < _points.Length; i++)
+            {
+                float span = Vector3.Distance(_points[i-1], _points[i]);
+                if (remaining <= span && span > 0) return Vector3.Lerp(_points[i-1], _points[i], remaining/span);
+                remaining -= span;
+            }
+            return _points[_points.Length-1];
+        }
+
         private void Build()
         {
             if (_line != null) return;

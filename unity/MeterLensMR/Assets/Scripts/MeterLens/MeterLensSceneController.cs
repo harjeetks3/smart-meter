@@ -3,7 +3,7 @@
 //
 // Flow: Placing -> Placed <-> Moving, Placed -> Repositioning -> Placed.
 // Read-only REST/Demo graphing is separate from placement. Compact/expanded share one active surface.
-// No persistent anchor, history fetching or energy pulses.
+// No persistent anchor or history fetching. Data effects use the existing read-only stream.
 
 using Oculus.Interaction;
 using UnityEngine;
@@ -46,6 +46,14 @@ namespace MeterLens
         public DataConnectionManager DataConnection => dataConnection;
         public ExpandedGraphPanel Expanded { get; private set; }
         public MeterGraphPresenter Graph { get; private set; }
+        public EnergyPulseSystem EnergyEffects { get; private set; }
+        public bool ReducedMotion => reducedMotion;
+        public void SetReducedMotion(bool value)
+        {
+            reducedMotion = value;
+            if (Marker != null) Marker.ReducedMotion = value;
+            if (value && Expanded != null && Expanded.IsTransitioning) Expanded.Reveal(true);
+        }
         public bool IsExpanded => Expanded != null && Expanded.gameObject.activeSelf;
         // Shared surface abstraction: both layouts reuse the same tested InstrumentPlatePanel input contract.
         public InstrumentPlatePanel ActivePanel => IsExpanded ? Expanded.Surface : Panel;
@@ -110,6 +118,8 @@ namespace MeterLens
             input.SelectDown += OnSelectDown;
 
             EnterPlacing(reposition: false);
+            EnergyEffects = gameObject.AddComponent<EnergyPulseSystem>();
+            EnergyEffects.Initialize(this);
         }
 
         private void OnDestroy()

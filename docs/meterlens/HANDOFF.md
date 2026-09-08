@@ -1,8 +1,101 @@
 # MeterLens MR — shared handoff
 
-Last updated: 2026-09-08. Stage: user reports live REST working; session-only compact/expanded graphs implemented, awaiting graph-specific Editor/Quest acceptance. No commit/push.
+Last updated: 2026-09-08. Stage: user reports live REST and graphs working; energy pulses/Effects controls implemented, awaiting their Editor/Quest acceptance. No commit/push.
 
-## Current graph handoff — start here
+## Current energy-pulse handoff — start here
+
+The next approved effects slice is implemented on top of committed graph baseline a74c8cf.
+It only subscribes to existing readings. No extra Firebase reads, API routes, history tabs, phases,
+CV, package upgrades, scene rebuilds or URL changes. Existing latest polling still consumes quota.
+
+### Import and test on Quest
+
+1. Stop Play Mode, preserve unsaved Editor work and let scripts import. Open the existing
+   MeterLensScene. **Do not run the old scene builder/menu 2.** No new Inspector wiring is needed.
+2. Run **MeterLens → 7. Run Energy Pulse Checks**, then **3. Run Editor Interaction Checks (Play Mode)**.
+   Review Console; the second writes Logs/meterlens_editor_checks.txt and uses local Demo.
+3. For a quick manual demo, enter Play Mode or rebuild with the existing Quest profile. Confirm
+   the meter marker. **Use Demo → Effects → Warning On → Demo spike**. Leave Pulses On and
+   Reduced Motion Off to see travel. Keep threshold 2000 W for this test: ordinary fixture values
+   are below it; the spike is 2500 W for three samples. Menu closes to reveal graph/readout.
+4. First sample is baseline, not a pulse. Demo updates every 2 seconds. Two distinct high samples
+   trigger the stronger amber cue and SIMULATED High usage text; two below 1800 W clear it.
+   All demo values stay local; totals remain fixed fixture counters, not integrated demo usage.
+5. Repeat in the expanded panel. Grab its rail, use Move, Return and Reposition. The meter stays
+   fixed; the pulse follows the active tether. Move/placement suppress travel; a new baseline is
+   required afterwards. The short cue is only visible during a new sample, not between polls.
+6. Open Effects and test Pulses Off and Reduced Motion separately. Numeric readings and static
+   warnings still work. Reduced Motion also stops marker settle and makes expanded reveal instant.
+   Settings are session-only; warning starts Off at next app start. Threshold is not a safety limit.
+7. Go Live with the existing local API/reader. This clears Demo points, pending spike and warning.
+   There is no pulse on first response, repeated timestamps or stale/invalid data. Wait for the
+   next distinct fresh sample after baseline. Changing sampleId alone is not a new reading.
+8. For local HTTP use the existing Development Build/profile/API origin. No package upgrade or
+   camera-access activation is required. Do not claim device success until these checks run there.
+
+### Required new device acceptance
+
+- [ ] Compact and expanded Effects overlays are opaque, readable, selectable with hand/controller
+  rays and block selection of the graph underneath. Close effects restores unobstructed readout.
+- [ ] Header source/freshness and High usage remain readable; connection error explanation is
+  accessible inside Effects. New text is not clipped; marker badge does not obscure meter display.
+- [ ] Normal cyan/purple travel 600 ms, high-entry amber 800 ms, at most one active with no backlog.
+  Strong cue occurs only on transition; warning does not flash continuously. Same watts with a
+  new timestamp still counts; zero/export are valid readings but export magnitude is not high import.
+- [ ] Pulses Off cancels travel immediately. Reduced Motion suppresses every new travelling cue,
+  including high usage, while static labels continue. Demo spike is disabled outside local Demo.
+- [ ] Stop reader: stale stops effects at the server freshness threshold. Stop API: Offline stops
+  effects and any prior warning is explicitly last-known. Resume: first new sample is baseline;
+  no replay burst. Missing power and invalid responses do not produce current-load alarms.
+- [ ] Reposition, app focus loss, suspend/resume and XR tracking loss cancel travel; marker badge
+  hides while spatial state is invalid. Recovery never confirms a preview automatically.
+- [ ] Expand/Return, grab, movement and source switches preserve existing interaction/data behaviour.
+  Pulse target stays on active panel; no effects within the 0.50 m near-head guard. This is not
+  collision detection; test seated use and avoid obstructing movement/real-world awareness.
+- [ ] Measure Quest frame rate/thermals and visibility. No new visual/performance result is claimed.
+
+### Verification in this coding session
+
+- **42 pulse-policy + 31 graph + 48 REST pure C# checks passed.** Exact timestamp precision,
+  duplicates, older data, baseline/recovery, missing/invalid power, dwell, hysteresis, zero/export,
+  simulated provenance and source reset are covered without network access.
+- **29 backend regression tests passed.** Runtime and Editor compilation passed against installed
+  Unity 6000.3.7f1 references. The expanded Play Mode runner compiles but was not executed here.
+- New menu 7 provides repeatable policy checks without another Unity test package. Added menu 3
+  assertions cover both controls, tether endpoints, motion toggles, queued Demo spike and unchanged
+  source session. Neither compilation nor pure tests validate headset ray input or visual comfort.
+- No real endpoint queries/cloud writes, APK/IL2CPP build, Play Mode visual render or headset test
+  performed in this session. Final diff/metadata reviewed; prior graph evidence remains below.
+
+### Exact authored file inventory — energy-pulse slice
+
+Paths are relative to C:\Dev\smart-meter. **10 created, 9 updated tracked-candidate files.**
+
+Created (each listed .cs also has a new matching .cs.meta; ten files in total):
+
+- unity/MeterLensMR/Assets/Scripts/MeterLens/MeterPulsePolicy.cs
+- unity/MeterLensMR/Assets/Scripts/MeterLens/EnergyPulseSystem.cs
+- unity/MeterLensMR/Assets/Scripts/MeterLens/EnergyEffectsControls.cs
+- unity/MeterLensMR/Assets/Editor/MeterLens/MeterPulseChecks.cs
+- unity/MeterLensMR/Assets/Editor/MeterLens/MeterPulseChecksMenu.cs
+
+Updated:
+
+- unity/MeterLensMR/Assets/Scripts/MeterLens/MeterGraphPresenter.cs — local replay event and bounded Demo spike.
+- unity/MeterLensMR/Assets/Scripts/MeterLens/SpatialTether.cs — sample existing arc-length path/material.
+- unity/MeterLensMR/Assets/Scripts/MeterLens/MeterLensSceneController.cs — runtime effect wiring/motion preference.
+- unity/MeterLensMR/Assets/Scripts/MeterLens/MeterMarkerRing.cs — immediately stop settle for Reduced Motion.
+- unity/MeterLensMR/Assets/Scripts/MeterLens/Diagnostics/MeterLensEditorChecks.cs — effect wiring/control assertions.
+- METERLENS_MR_CONTEXT.md — current snapshot and dated session entry; historical notes retained.
+- unity/MeterLensMR/METERLENS_UNITY_CONTEXT.md — current snapshot and §10; historical notes retained.
+- docs/meterlens/UI_SPEC.md — current-slice physical UI/behaviour and superseding implementation status.
+- docs/meterlens/HANDOFF.md — this inventory, instructions, checks and remaining acceptance.
+
+Local verification-only files under ignored unity/MeterLensMR/Logs/RestChecks: updated
+RestChecks.csproj and Program.cs; added PulseRuntime.rsp/PulseEditor.rsp; generated compiler/test
+outputs. These are not product assets and should not be force-added to Git. No staging/commit/push.
+
+## Previous graph handoff (historical)
 
 The approved graph slice is implemented. Both views use the existing latest-reading connection;
 expansion does not add Firebase reads. Existing polling still consumes quota. No history fetch,

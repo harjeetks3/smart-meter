@@ -17,7 +17,15 @@ namespace MeterLens
         [SerializeField] private bool reducedMotion;
 
         public State Current { get; private set; } = State.Preview;
-        public bool ReducedMotion { get => reducedMotion; set => reducedMotion = value; }
+        public bool ReducedMotion
+        {
+            get => reducedMotion;
+            set
+            {
+                reducedMotion = value;
+                if (value && _settleRoutine != null) SetState(Current);
+            }
+        }
 
         private MeshRenderer _ringSolid, _ringDashed, _dot, _halo, _settle;
         private MeshRenderer[] _ticks;

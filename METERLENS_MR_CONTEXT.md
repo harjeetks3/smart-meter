@@ -6,12 +6,12 @@
 
 - Last updated: 2026-09-08 (Europe/Berlin).
 - Repository: `https://github.com/harjeetks3/smart-meter`.
-- Inspected HEAD: `3a6dff5` (`UI design`); earlier Quest baseline `63249db`, dashboard correction `6e5c48c`, Phase 0–2 `2e582f5`.
-- Authoritative checkout: `C:\Dev\smart-meter`, outside OneDrive; Unity project: `unity/MeterLensMR`. The working tree contains earlier uncommitted Unity implementation and configuration changes. Preserve them; no commit/push is authorised.
+- Inspected HEAD: `a74c8cf` (`Add live MeterLens graphs and expanded panel interactions`); earlier inspected UI baseline `3a6dff5`, Quest baseline `63249db`, dashboard correction `6e5c48c`, Phase 0–2 `2e582f5`.
+- Authoritative checkout: `C:\Dev\smart-meter`, outside OneDrive; Unity project: `unity/MeterLensMR`. The tree was clean at the start of the energy-pulse task; the prior graph work is committed. This task's pulse changes remain uncommitted. Preserve unrelated work; no commit/push is authorised.
 - The developer reports the Quest 3 build, simulated Instrument Plate and interactions now work on-device. Earlier generic-detection tests remain historical evidence, not the current product direction.
 - User reports the live REST build working after correcting the API origin's missing http://. This is user-reported acceptance, not an independent retest of every recovery path. Preserve the configured local API address.
-- Session-only compact and expanded graphs are implemented on disk; core checks and compilation passed. New graph interaction/visual acceptance is still required in Editor/Quest. See Unity context §9 and HANDOFF.
-- Computer vision remains omitted. Object Detection and Passthrough Camera Access stay inactive; normal passthrough/manual placement remain. Persistent anchors, downloaded history and energy pulses are not implemented.
+- User subsequently reported the compact/expanded graph version working. This is user-reported acceptance, not verification of every regression case. Energy pulses, Effects controls and explicit Demo spike warnings are now implemented; their new Editor/Quest visual acceptance is still required. See Unity context §10 and HANDOFF.
+- Computer vision remains omitted. Object Detection and Passthrough Camera Access stay inactive; normal passthrough/manual placement remain. Persistent anchors and downloaded history are not implemented.
 - Deployment state, cloud-key rotation and historical-data coverage were not reverified. Earlier cloud/security observations below are retained as dated evidence, not a new claim that owner actions remain undone.
 - Shared UI design handoff: [docs/meterlens/DESIGN_BRIEF.md](docs/meterlens/DESIGN_BRIEF.md), [UI_SPEC.md](docs/meterlens/UI_SPEC.md), [DESIGN_TOKENS.md](docs/meterlens/DESIGN_TOKENS.md), [HANDOFF.md](docs/meterlens/HANDOFF.md), [exports/README.md](docs/meterlens/exports/README.md). Physical UI values are proposed targets pending Quest validation.
 
@@ -68,7 +68,8 @@ The API advertises a 3-second latest poll recommendation, not a 3-second meter s
 | Object detection | Earlier working COCO demo, now omitted | Both detection and camera access inactive in MeterLensScene; packages retained |
 | Manual placement / native panel | Implemented; developer reports Quest success with fixture | Preserve session placement, grabbing, repositioning and tether |
 | REST Instrument Plate | User reports live build working | Preserve existing connection/configuration |
-| Compact/expanded graph | Session buffer and native expanded view implemented, core/compile checks passed | No extra reads; graph-specific Quest acceptance pending |
+| Compact/expanded graph | Session buffer/native expanded view implemented; user reports working | No extra reads; preserve existing interaction baseline |
+| Energy pulses / high usage | Existing-stream subscriber, timestamp/dwell checks and native Effects controls | New device acceptance pending; optional import warning is not a safety alarm |
 | Persistent anchors | Not implemented | Placement remains session-only |
 
 Pinned saved configuration: Unity **6000.3.7f1**, Meta XR **83.0.4**, OpenXR **1.16.1**, Meta OpenXR **2.2.0**, Inference Engine **2.2.1**, URP **17.3.0**. The inference downgrade resolved the model import; Meta OpenXR resolved DepthAPI validation. Do not casually upgrade either. The recorded Android setup report has 108 tasks and only two outstanding Recommended Platform-SDK checks, no Required issues.
@@ -79,7 +80,7 @@ The original `SampleScene` is preserved. `MeterLensScene` is the current app sce
 
 - Phase 0–2 code is committed; physical Phase 2 capture acceptance is recorded. Confirm external security/deployment actions with the owner rather than inferring their state from old notes.
 - Phase 3 basic Quest smoke test passed by developer report. Target-frame-rate and comprehensive input/recovery acceptance are not yet measured.
-- Instrument Plate v001 now has live scalar binding and session graph code, plus expanded grab/Move/Return and sample inspection. Historical tabs/effects/persistence remain pending.
+- Instrument Plate v001 has live scalar binding, session graphs, expanded grab/Move/Return, sample inspection and new-reading energy effects. Historical tabs/persistence remain pending. Effects adds no polling or writes.
 - Next: import scripts and test graph growth, gaps, expansion, sample selection and return pose in Editor/Quest. Follow [HANDOFF.md](docs/meterlens/HANDOFF.md). Keep the local API configuration; no Vercel step yet.
 - The Unity context's older detection-driven proposal is superseded by the explicit no-CV decision and §8. Do not enable detection or rebuild from SampleScene as a REST setup step.
 - Agree on file ownership between Claude Design, Unity Claude agent and Codex via `docs/meterlens/HANDOFF.md`; one writer per path. Do not change scene/package versions as incidental design work.
@@ -1037,3 +1038,19 @@ Before ending a MeterLens MR work session:
   No backend/frontend/CV/history/pulse implementation changes. Updated Unity §9, UI spec and handoff;
   consolidated the identical duplicated Unity §8 record while retaining its historical evidence.
 - No commit or push. Next: import and run graph/interaction checks, then test expanded graph on Quest.
+
+### 2026-09-08 - Energy pulses and explicit Demo high-usage warning
+
+- Started from clean committed graph baseline a74c8cf after the user reported it working.
+- Added a visual-only subscriber to existing latest/Demo events, exact timestamp deduplication,
+  nonanimated startup/recovery baselines, fresh/spatial/tracking gates and a bounded tether pulse.
+- Added native Effects controls on both panels: Pulses, Reduced Motion, optional import warning,
+  session-only threshold and a local three-sample Demo spike. No new requests or cloud writes.
+- Warning uses two-sample dwell and 90% clearing hysteresis; stale/offline retains only last-known
+  warning text. Simulated values remain labelled and never replace real meter/history records.
+- 42 pulse + 31 graph + 48 REST checks and 29 backend tests passed; runtime/editor compilation
+  checked against Unity references. New Play Mode runner, APK and Quest acceptance remain pending.
+- Scene/prefab/package/config/API/frontend files are not authored by this slice. Updated Unity §10,
+  UI_SPEC and HANDOFF with exact paths and device checklist. Historical records remain intact.
+- Next: import, run menus 7 and 3, test effects in Demo and Live on Quest before historical tabs.
+  No staging, commit or push.
