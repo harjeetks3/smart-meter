@@ -4,13 +4,14 @@
 
 ## Document status
 
-- Last updated: 2026-09-06 (Europe/Berlin).
+- Last updated: 2026-09-08 (Europe/Berlin).
 - Repository: `https://github.com/harjeetks3/smart-meter`.
-- Inspected HEAD: `6e5c48c` (`fix dashboard Firestore read usage`); Phase 0–2 implementation is committed in `2e582f5`.
-- At the start of this documentation session, `unity/` was untracked; no tracked source modifications were reported. Preserve the copied Unity project. This session does not stage, commit or push it.
-- Unity now exists at `unity/MeterLensMR`. The developer reported successful Quest 3 passthrough, common-object detection and cube grabbing on 2026-09-06. See the recorded [Unity context](unity/MeterLensMR/METERLENS_UNITY_CONTEXT.md); this session inspected saved files, not the live editor or headset.
-- The original working project was copied from Downloads into this repository. A device test of this exact copied checkout has not been independently established here.
-- MeterLens manual placement, native dashboard, REST integration and persistent anchors remain planned. Generic object detection is not electricity-meter recognition.
+- Inspected HEAD: `3a6dff5` (`UI design`); earlier Quest baseline `63249db`, dashboard correction `6e5c48c`, Phase 0–2 `2e582f5`.
+- Authoritative checkout: `C:\Dev\smart-meter`, outside OneDrive; Unity project: `unity/MeterLensMR`. The working tree contains earlier uncommitted Unity implementation and configuration changes. Preserve them; no commit/push is authorised.
+- The developer reports the Quest 3 build, simulated Instrument Plate and interactions now work on-device. Earlier generic-detection tests remain historical evidence, not the current product direction.
+- User reports the live REST build working after correcting the API origin's missing http://. This is user-reported acceptance, not an independent retest of every recovery path. Preserve the configured local API address.
+- Session-only compact and expanded graphs are implemented on disk; core checks and compilation passed. New graph interaction/visual acceptance is still required in Editor/Quest. See Unity context §9 and HANDOFF.
+- Computer vision remains omitted. Object Detection and Passthrough Camera Access stay inactive; normal passthrough/manual placement remain. Persistent anchors, downloaded history and energy pulses are not implemented.
 - Deployment state, cloud-key rotation and historical-data coverage were not reverified. Earlier cloud/security observations below are retained as dated evidence, not a new claim that owner actions remain undone.
 - Shared UI design handoff: [docs/meterlens/DESIGN_BRIEF.md](docs/meterlens/DESIGN_BRIEF.md), [UI_SPEC.md](docs/meterlens/UI_SPEC.md), [DESIGN_TOKENS.md](docs/meterlens/DESIGN_TOKENS.md), [HANDOFF.md](docs/meterlens/HANDOFF.md), [exports/README.md](docs/meterlens/exports/README.md). Physical UI values are proposed targets pending Quest validation.
 
@@ -32,13 +33,16 @@ smart-meter/
 ├── docs/API_V1.md               # Actual read contract
 ├── docs/meterlens/              # Shared native MR design handoff
 └── unity/MeterLensMR/
-    ├── Assets/Scenes/SampleScene.unity
+    ├── Assets/Scenes/MeterLensScene.unity  # Active MeterLens implementation
+    ├── Assets/Scenes/SampleScene.unity    # Preserved original baseline
+    ├── Assets/Scripts/MeterLens/          # Placement, Instrument Plate, REST/Demo
+    ├── Assets/Data/MeterLens/            # Labelled fixture and API-origin config
     ├── Packages/
     ├── ProjectSettings/
     └── METERLENS_UNITY_CONTEXT.md
 ```
 
-Holley DTZ541 → Bayha SA0013 USB serial head → `meter.cjs` → Firestore → v1 REST → web dashboard / planned Unity adapter. Serial port is environment-configurable (`METER_SERIAL_PORT`); the physical test used COM5, while the code retains a macOS-style fallback path. Default acquisition interval is 10 seconds, default baud 9600. Phase 2 persists guarded optional fields and recognised safe raw OBIS values; unavailable values remain null.
+Holley DTZ541 → Bayha SA0013 USB serial head → `meter.cjs` → Firestore → v1 REST → web dashboard / Unity `DataConnectionManager`. Serial port is environment-configurable (`METER_SERIAL_PORT`); the physical test used COM5, while the code retains a macOS-style fallback path. Default acquisition interval is 10 seconds, default baud 9600. Phase 2 persists guarded optional fields and recognised safe raw OBIS values; unavailable values remain null. Local Express still uses Firestore; it is not an offline database.
 
 Both local Express and Vercel-compatible handlers expose:
 
@@ -61,20 +65,23 @@ The API advertises a 3-second latest poll recommendation, not a 3-second meter s
 | Safe raw OBIS subset | Phase 2 stores/exposes recognised electrical registers | Raw view can use actual map; legacy records may have null |
 | Historical usage | Bounded API with register deltas | Label returned coverage; do not promise complete 7/30-day totals |
 | Passthrough and interactions | Developer-reported Quest success, including cube grab | Preserve as known-good baseline; new UI comfort still needs testing |
-| Object detection | Working 80-class COCO demo; no meter class | Separate optional feature; never use BoxData as energy data |
-| Manual/persistent anchor and MR data UI | Not implemented in inspected project scripts | Next native build work; session-only placement before persistence |
+| Object detection | Earlier working COCO demo, now omitted | Both detection and camera access inactive in MeterLensScene; packages retained |
+| Manual placement / native panel | Implemented; developer reports Quest success with fixture | Preserve session placement, grabbing, repositioning and tether |
+| REST Instrument Plate | User reports live build working | Preserve existing connection/configuration |
+| Compact/expanded graph | Session buffer and native expanded view implemented, core/compile checks passed | No extra reads; graph-specific Quest acceptance pending |
+| Persistent anchors | Not implemented | Placement remains session-only |
 
 Pinned saved configuration: Unity **6000.3.7f1**, Meta XR **83.0.4**, OpenXR **1.16.1**, Meta OpenXR **2.2.0**, Inference Engine **2.2.1**, URP **17.3.0**. The inference downgrade resolved the model import; Meta OpenXR resolved DepthAPI validation. Do not casually upgrade either. The recorded Android setup report has 108 tasks and only two outstanding Recommended Platform-SDK checks, no Required issues.
 
-Scene `Assets/Scenes/SampleScene.unity` contains the camera/interaction rig, passthrough, cube, MRUK/RoomModel, camera access and object detection plus lighting. Camera permission grant behaviour is recorded in the Unity context; denial/permanent denial and sustained frame rate/thermals remain untested. No new permission or performance test was run here.
+The original `SampleScene` is preserved. `MeterLensScene` is the current app scene and adds the MeterLens controller and REST component; its camera access and detection roots are disabled. Earlier camera-permission notes describe the original demo. No new permission, performance or headset test was run here.
 
 ## Current phase status and next actions
 
 - Phase 0–2 code is committed; physical Phase 2 capture acceptance is recorded. Confirm external security/deployment actions with the owner rather than inferring their state from old notes.
 - Phase 3 basic Quest smoke test passed by developer report. Target-frame-rate and comprehensive input/recovery acceptance are not yet measured.
-- Phases 4–7 (placement, dashboard/data, spatial effects, persistence/polish) remain implementation work. The UI handoff now specifies their MVP behaviour without implementing it.
-- First verify the copied Unity project, then review/approve the Claude Design handoff. Implement manual placement and compact native panel with labelled fixtures before integrating v1 REST.
-- The Unity context's older next-task proposal to wire detection events into the dashboard is not the plan for meter data: use manual anchoring plus REST. Keep generic detection separate. That file is left unchanged by this documentation-only task.
+- Instrument Plate v001 now has live scalar binding and session graph code, plus expanded grab/Move/Return and sample inspection. Historical tabs/effects/persistence remain pending.
+- Next: import scripts and test graph growth, gaps, expansion, sample selection and return pose in Editor/Quest. Follow [HANDOFF.md](docs/meterlens/HANDOFF.md). Keep the local API configuration; no Vercel step yet.
+- The Unity context's older detection-driven proposal is superseded by the explicit no-CV decision and §8. Do not enable detection or rebuild from SampleScene as a REST setup step.
 - Agree on file ownership between Claude Design, Unity Claude agent and Codex via `docs/meterlens/HANDOFF.md`; one writer per path. Do not change scene/package versions as incidental design work.
 
 ## Historical audit and planning snapshot — superseded where noted above
@@ -997,3 +1004,36 @@ Before ending a MeterLens MR work session:
 - Verification: documentation scope/link/whitespace review and final diff; no live backend query, Unity build or new headset test in this session.
 - Next: verify copied Unity baseline; approve Claude Design reference sheets; assign the first native placement/compact-panel implementation slice.
 - No files staged, committed or pushed.
+
+### 2026-09-07 - Native REST foundation, local first
+
+- Confirmed checkout `C:\Dev\smart-meter`, existing Instrument Plate/manual-placement implementation,
+  current handlers and v1 contract. Developer reports the fixture UI working on Quest.
+- Added normalized nullable readings, UnityWebRequest capabilities/latest polling, configurable
+  origin and explicit Demo switching. Bound watts and cumulative import/export with truthful
+  connection/freshness/provenance; timestamp-only deduplication prevents repeat update events.
+- Minimal saved-scene wiring and DevelopmentOnly HTTP setting. No prefab/package/backend/frontend
+  changes; no history/live graph/pulse implementation. Object Detection and Passthrough Camera
+  Access remain disabled; normal passthrough and manual placement/interactions are preserved.
+- Verification: 48 C# parser/state checks and 29 backend tests passed; complete runtime/editor
+  compilation against installed Unity references passed. Scene references and before/after hashes
+  reviewed. No new live network, Play Mode interaction, APK or headset test was performed.
+- Updated Unity context §8 and design handoff with exact authored-file inventory, local setup
+  and remaining acceptance. Historical notes preserved. Base URL remains blank intentionally.
+- Next: configure the PC LAN origin and test local Live/Demo/stale/offline/suspend behaviour on
+  Quest before any Vercel or graph work. No credentials in Unity; no commit or push.
+
+### 2026-09-08 - Session graph and expanded native interaction
+
+- User reported live REST working and approved session-only graphs with no new Firestore reads.
+- Implemented a 120-sample timestamp buffer, compact signed-power graph, source separation,
+  honest gaps/empty states, and deterministic labelled local Demo replay.
+- Added an expanded native panel recipe, using the existing grab/input surface. Expand/Return
+  preserves the compact pose; marker stays fixed and the tether follows active panel bounds.
+  Plot selection and Previous/Next inspect actual samples without fetching more data.
+- Verification: 31 graph + 48 REST checks and 29 backend tests passed; runtime/editor compilation
+  passed. New graph Play Mode/Quest visual and interaction acceptance remains for the developer.
+- Preserved packages, existing prefab/material assets, REST polling settings and API configuration.
+  No backend/frontend/CV/history/pulse implementation changes. Updated Unity §9, UI spec and handoff;
+  consolidated the identical duplicated Unity §8 record while retaining its historical evidence.
+- No commit or push. Next: import and run graph/interaction checks, then test expanded graph on Quest.

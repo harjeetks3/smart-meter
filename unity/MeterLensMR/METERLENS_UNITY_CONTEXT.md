@@ -1,11 +1,25 @@
 # MeterLens MR — Unity Context
 
 Standalone Meta Quest 3 mixed-reality energy dashboard.
-Last updated: 2026-09-06. All statements below were verified against the live Unity Editor
-(Unity 6000.3.7f1, MCP bridge), not just against files on disk.
+
+Current: §9 records the session graph/expanded interaction slice. User reports the previous live
+REST build working; new graph visual/Quest acceptance is still pending. Historical sections remain
+below; the duplicate identical §8 entry was consolidated without removing unique evidence.
+Last updated: 2026-09-08. Authoritative project: `C:\Dev\smart-meter\unity\MeterLensMR`.
+Sections 1–7 retain historical editor/device evidence from 2026-09-06. Section 8 records the
+current REST implementation, file/compile checks and remaining device acceptance; those are
+not claims of a new live-Editor or headset run.
 
 **A Quest 3 device test has been run and passed** — reported by the developer, 2026-09-06.
 See §4a for what that covers and what it does not.
+
+**§7 records the first MeterLens implementation slice** (2026-09-06): a new
+`Assets/Scenes/MeterLensScene.unity` with manual meter placement, the compact Instrument Plate
+and the spatial tether, on labelled fixture data. `SampleScene` is unchanged and remains the
+baseline. §6 below predates that slice and is superseded by it where the two disagree — see §7.
+The developer subsequently reported the Instrument Plate and interactions working on Quest.
+Current scope omits CV: keep Object Detection and Passthrough Camera Access disabled in
+MeterLensScene. See §8 for the REST foundation; old fixture-only/disabled-Menu notes are historical.
 
 ---
 
@@ -261,3 +275,267 @@ run on a Quest 3. The next block of work is turning that into the MeterLens dash
    placement. Worth deciding before the dashboard UI hardens around the current shape.
 
 Out of scope for now, by instruction: automatic Holley meter recognition and backend integration.
+
+---
+
+## 7. Implementation slice 1 — MeterLensScene, placement, Instrument Plate, tether
+
+Date: 2026-09-06. Scope approved by the developer before work started; the approved visual
+direction is **Instrument Plate** from `docs/meterlens/exports/v001`. Everything below runs on
+**labelled fixture data only** — there is no API integration, expanded graph, persistent anchor
+or automatic meter recognition in this slice, by instruction.
+
+**Not yet tested on a headset.** All results in §7c are Unity Editor results without an XR
+device attached. The developer performs the Quest test.
+
+### 7a. Files created
+
+Runtime scripts, `Assets/Scripts/MeterLens/`:
+
+| File | Role |
+| --- | --- |
+| `MeterLensDesignTokens.cs` | Colours and metre/millimetre constants transcribed from `DESIGN_TOKENS.md` and the v001 export (export is drawn at 1 mm = 1.5 px) |
+| `MeterLensMeshes.cs` | Procedural ring / disc / quad / extruded rounded-box meshes |
+| `SimulatedMeterFixture.cs` | `ScriptableObject` fixture. Field names mirror the v1 API contract so the later adapter can replace it without touching the panel binding |
+| `MeterLensSelectInput.cs` | Subscribes to the rig's existing `ControllerSelector` / `IndexPinchSelector`, so "confirm" is exactly what the rig treats as select. Editor camera-ray + spacebar fallback compiled out of player builds |
+| `MeterOriginPlacer.cs` | Manual meter-origin placement; MRUK room raycast when available, adjustable distance when not; 5 cm nudges |
+| `MeterMarkerRing.cs` | 0.05 m marker: ring, four ticks, centre dot, halo; Preview / Confirmed / Lost states and the 180 ms settle |
+| `SpatialTether.cs` | Cyan conduit: edge routing, cubic curve, node, four states |
+| `PanelRailTransformer.cs` | ISDK `ITransformer` for the rail: 1:1 follow, yaw only, roll and pitch locked |
+| `PanelMoveModeController.cs` | Button-based Move fallback; the plate rides the active ray |
+| `InstrumentPlatePanel.cs` | Compact plate: fixture binding, preview/opaque presentation, rail visual states |
+| `PlacementToolbar.cs` | Toolbar button events |
+| `UISparkline.cs` | Bounded polyline graphic with a labelled zero baseline |
+| `Diagnostics/MeterLensEditorChecks.cs` | Editor-only play-mode check runner (`#if UNITY_EDITOR`) |
+
+Editor tools, `Assets/Editor/MeterLens/`:
+
+- `MeterLensSceneBuilder.cs` — menu `MeterLens/1. Import TMP Essential Resources` and
+  `MeterLens/2. Build MeterLens Scene (from SampleScene)`. Regenerates sprites, materials,
+  meshes, the fixture asset, all four prefabs and the scene deterministically. It refuses to run
+  if the open scene has unsaved changes, and never saves `SampleScene`.
+- `MeterLensEditorChecksMenu.cs` — menu `MeterLens/3. Run Editor Interaction Checks (Play Mode)`.
+
+Generated assets (all produced by the builder, safe to delete and regenerate):
+`Assets/Prefabs/MeterLens/` (`InstrumentPlatePanel`, `MeterMarker`, `SpatialTether`,
+`PlacementToolbar`), `Assets/Materials/MeterLens/` (eight URP materials),
+`Assets/Textures/MeterLens/` (three nine-slice sprites plus one dash texture),
+`Assets/Meshes/MeterLens/` (`PlateBacking`, `TopRail`),
+`Assets/Data/MeterLens/SimulatedFixture_Default.asset`,
+`Assets/Scenes/MeterLensScene.unity`.
+
+`Assets/TextMesh Pro/` — TMP Essential Resources, imported from the copy bundled inside
+`com.unity.ugui`. **Nothing was downloaded.** The interim font is **Liberation Sans** (OFL,
+ships with TMP). Typography is centralised in the builder's `Text()` helper and the size tokens,
+so Archivo can be substituted during visual polish.
+
+### 7b. Files changed
+
+- `ProjectSettings/EditorBuildSettings.asset` — `MeterLensScene` added at index 0,
+  `SampleScene` retained and enabled at index 1.
+
+Nothing else. Verified: `git diff` on `Assets/Scenes/SampleScene.unity`, `Packages/manifest.json`,
+`Packages/packages-lock.json`, `Assets/MetaXR`, `Assets/Oculus`, `Assets/XR` and
+`ProjectSettings/ProjectSettings.asset` is **empty**. All package pins are unchanged.
+
+### 7c. Checks run and actual results
+
+1. **Compilation** — all 16 MeterLens types load; no compile errors.
+2. **Editor interaction checks** — `MeterLens/3.`, Unity 6000.3.7f1, no XR device.
+   **57 passed, 0 failed.** Report: `Logs/meterlens_editor_checks.txt`. Covers: initial Placing
+   state; toolbar / marker / tether / panel preview states; 5 cm Nearer, Further and Raise
+   nudges; left/right panel side flip; Confirm and its state transitions; fixture binding
+   including the SIMULATED ribbon, the `SIMULATED · fixture` badge and the `No live source`
+   status; disabled Expand graph plus its stated reason; the 24-point sparkline; tether starting
+   at the ring edge; node clamped onto a plate edge and lying on the front face; node switching
+   right to left edge when the plate crosses the marker; node moving to the bottom edge when the
+   marker sits below the plate; the marker provably unmoved by panel movement; rail release
+   re-facing the user; the 0.50 m near-limit snap-back; Move mode enter and exit; Reposition
+   preserving the marker-relative offset; Cancel restoring both poses; SIMULATED still visible
+   after the full flow.
+3. **Console, play mode** — `MeterLensScene` produces **six errors, all pre-existing**. The
+   untouched `SampleScene` baseline was run in play mode for comparison and produced **the same
+   six**: MRUK `CameraSetNativeTexture` / `CameraGetLatestImage` "only supported on Android", and
+   four `EnvironmentDepth` / XR-provider errors. These are Meta SDK "no headset attached"
+   errors. **The slice introduces no new errors or warnings.**
+4. **Visual render** — panel and toolbar rendered offscreen to
+   `Logs/meterlens_panel_preview.png` and `Logs/meterlens_toolbar_preview.png` and inspected.
+
+Two real defects were found by these checks and fixed:
+
+- `static readonly MaterialPropertyBlock` field initialisers threw
+  `UnityException: CreateImpl is not allowed to be called from a MonoBehaviour constructor`
+  during `AddComponent`, which aborted marker and tether prefab creation. Now created lazily.
+- Nine-slice sprites were authored at `spritePixelsPerUnit = 1` against the Canvas default
+  `referencePixelsPerUnit = 100`, so `Image` computed a roughly 750-unit slice border, slicing
+  degenerated into a stretch, and every rounded rectangle rendered as an ellipse with about
+  19 mm edges instead of 1.5 mm. Sprites are now authored at 100 PPU.
+  `Canvas.referencePixelsPerUnit` is **not** a serialised Canvas field — it comes from
+  `CanvasScaler` — so setting it in code does not persist into a prefab. Do not reintroduce
+  that approach.
+
+### 7d. Not tested — for the developer's Quest pass
+
+None of the following has been exercised, because the Editor has no XR device attached:
+
+- Passthrough, object detection and the baseline cube grab inside `MeterLensScene`.
+- Confirm via controller trigger and via hand pinch.
+- Rail grab with hands, near controller grab, and controller ray grab at distance.
+- MRUK room-surface hits (needs Space Setup on the headset), and the distance fallback path.
+- Text legibility at 0.8 / 1.0 / 1.2 m, and opacity against a bright wall.
+- Tether stability during a real grab; frame rate and thermals.
+- Tracking-loss behaviour. `SpatialTether.State.Lost` and `MeterMarkerRing.State.Lost` are
+  implemented and reachable, but **nothing drives them yet** — no tracking-loss detector is
+  wired in this slice, and the recovery prompt from the export is not built.
+
+### 7e. Known gaps and deliberate omissions
+
+- Setup menu, Live/Demo selector, expanded graph, tabs, Raw Meter Data, sample pulse, high-usage
+  threshold, text-scale variants and the reduced-motion settings UI: **not in this slice.**
+  `MeterMarkerRing.ReducedMotion` exists as a field but has no settings UI behind it.
+- The Menu button is present but disabled. Expand graph is present and disabled, with the reason
+  "Expand graph and Menu: available after API integration" shown beside it.
+- Placement uses a single confirm gesture plus the toolbar; there is no undo beyond Cancel.
+- Fixture status deliberately reads `No live source` rather than a fabricated freshness age.
+
+### 7f. Next owner and action
+
+Developer: run `MeterLensScene` on the Quest 3 and work through §7d. Nothing in this slice has
+been committed or pushed. After the device pass, the next bounded slice is the read-only v1 API
+adapter replacing `SimulatedMeterFixture`, under the file ownership in `docs/meterlens/HANDOFF.md`.
+
+---
+
+## 8. REST foundation — 2026-09-07 (current)
+
+### 8a. Baseline and scope
+
+- Checkout moved outside OneDrive: `C:\Dev\smart-meter`; Unity: `unity/MeterLensMR`.
+- The developer reports a working Quest build with the simulated Instrument Plate and interactions.
+  This supersedes §7's pre-device status, but is not evidence that every §7d recovery/comfort case passed.
+- Computer vision and automatic meter recognition are omitted. Saved MeterLensScene has Object
+  Detection and Passthrough Camera Access inactive; normal passthrough remains active. Packages,
+  SampleScene, existing prefabs, manual placement, grabbing, repositioning and tether are preserved.
+- Working tree already contained uncommitted Unity implementation and package/settings edits.
+  They were preserved. No commit/push, backend/frontend edit or Vercel configuration in this task.
+
+### 8b. Implemented
+
+- `MeterReading`: nullable double scalar values, timestamp/received time, source, simulation,
+  quality and server freshness. Only the actual v1 fields are mapped. No guessed phase values.
+- `MeterApiParser`: explicit Newtonsoft token validation (already-installed 3.2.2 dependency;
+  no package changes), rejects unsupported/invalid readings, preserves zero versus null.
+- `MeterReadingSession`: Connecting/Live/Stale/Offline/Invalid/Empty/Simulated snapshots. Age
+  advances monotonically between requests and offline. Duplicate timestamps cannot rejuvenate
+  readings or produce new-reading events; older responses cannot overwrite a newer sample.
+- `DataConnectionManager`: sequential UnityWebRequest GETs. Capabilities once per explicit Live
+  session; latest at `connection.recommendedLatestPollSeconds` (default 3, bounded 1–300).
+  Timeout default 10 seconds; failure delays default 3/6/12/30 seconds after completion. Pause/
+  disable cancels in-flight work; resume preserves deduplication and does not refetch capabilities.
+  No redirects, credentials, tokens, Firebase SDK, history or write requests.
+- `MeterApiConfig_Local.asset`: configurable origin, **blank by design** until the developer
+  enters the PC LAN URL. Live default; Start In Demo is an explicit fixture-only startup option.
+  Invalid URL displays a configuration message instead of polling. Quest loopback is rejected.
+- Instrument Plate binds `powerW`, `energyImportTotalKwh`, `energyExportTotalKwh`. Nulls display
+  `—`; retained values are last-known on offline/invalid/404; server simulation stays labelled.
+  Menu's existing 48 mm target is now two-line Use Demo / Go Live. Demo always has SIMULATED,
+  No live source and no invented sample timestamp. Switching sources does not reset placement.
+- No live graph, expanded graph, historical tabs or energy pulses. Fixture sparkline is only
+  visible in local Demo; Live replaces it with a not-implemented explanation. Expand is disabled.
+- Saved MeterLensScene has the REST component/config references. `ProjectSettings.asset` changes
+  only `insecureHttpOption` to DevelopmentOnly within this task's delta. Use a Development Build
+  for local HTTP; non-development builds require HTTPS.
+- Added MeterLens menu 4 (wire current saved scene, without rebuilding) and 5 (REST checks).
+  **Do not run the old scene builder for REST setup:** it replaces scene/prefabs from SampleScene
+  and may restore CV defaults. The saved scene is already wired; menu 4 is a repair tool only.
+
+### 8c. Verification actually performed
+
+- **48/48** pure parser/state checks passed in a local .NET harness executing the actual C# files.
+  Covers real scalar mapping, null/zero/signed power, invalid/partial input, provenance, poll
+  recommendation, equivalent timestamps, duplicates, ordering, age, stale/offline/invalid/404 recovery.
+- Full runtime and editor C# compilation passed (exit 0), against Unity 6000.3.7f1's installed
+  references. This is compilation evidence, **not** a new Unity/IL2CPP build or Play Mode run.
+- Backend `npm test`: **29/29 passed**; no backend modifications.
+- Saved scene/config GUID links and disabled CV/active passthrough checked. Before/after hashes
+  confirm packages/lock, prefabs, SampleScene and backend/frontend were untouched by this task.
+- Ignored local verification harness/output: `Logs/RestChecks/`. Menu 5 reruns the same pure
+  checks plus scene references inside Unity; no extra test package is required.
+- Existing interaction runner now explicitly enters Demo for deterministic assertions. §7c's
+  57 passed remains historical; the updated runner was compiled but not executed this session.
+
+### 8d. Next owner / still untested
+
+Developer: follow [HANDOFF.md](../../docs/meterlens/HANDOFF.md#local-rest-setup-and-acceptance).
+Set the config asset's Base Url to the actual PC LAN origin (port 3000 unless overridden), start
+the existing local API with its server-only environment, and verify Live/Demo then stale/offline
+recovery in Editor and on Quest. Local Express still reads Firestore; offline Demo is separate.
+Test suspend/resume, mode switching during a request, button legibility and placement/grab/tether
+regressions. Record actual results here. The new live transport, APK/IL2CPP build and all on-device
+REST paths remain untested. No endpoint was queried or cloud record written during this task.
+
+The exact 16 created / 10 updated authored files are listed in HANDOFF's REST session record.
+Prior sections are retained as dated history. No files staged, committed or pushed.
+
+---
+
+## 9. Session graph + expanded interaction — 2026-09-08 (current)
+
+### Implemented
+
+- User approved the session-only graph plan after reporting the live REST version working.
+  The working checkout remains C:\Dev\smart-meter; preserve the configured API origin.
+- MeterGraphBuffer stores up to 120 real timestamp/powerW samples, deduplicates and rejects
+  older samples, and clears on source/session changes. Null power, interruption and long-gap
+  boundaries break segments. Signed watts and zero remain valid; axis scale expands but never
+  shrinks until source/session reset. Graph Gap Seconds is exposed on the scene controller (30).
+- UISparkline now renders timestamps with bounded native Canvas mesh geometry: empty state,
+  a dot for isolated points, gaps, a zero baseline, and selected-point highlight.
+- MeterGraphPresenter binds one buffer to compact and expanded graphs. It listens to existing
+  state/new-reading events and has no network or write code. DataConnectionManager only gained
+  SourceSessionVersion metadata; its routes, scheduling, retries and URL settings are unchanged.
+- Demo replays fixture power every two seconds with a SIMULATED elapsed timeline, no physical
+  timestamps and fixed fixture cumulative totals. No resume catch-up burst; no Firebase writes.
+- ExpandedGraphPanel.prefab is a small prefab recipe referencing the existing tested plate
+  prefab. Build creates a private native clone, relayouts to 0.90 x 0.60 m and retains its Meta
+  rail/ray controls. The original compact prefab/material/mesh assets are not overwritten.
+  The new rounded backing mesh belongs to the runtime instance and is disposed on destruction.
+- MeterLensSceneController selects one ActivePanel (shared InstrumentPlatePanel surface contract).
+  Expand hides compact; expanded grab/Move moves only the expanded surface. Tether targets active
+  bounds; marker never follows it. Return restores compact position/rotation. Reposition is
+  compact-only; transitions are blocked while held/moving. Expanded near-limit uses face distance.
+- Plot sits 2 mm proud of its card. Opening fades content over 160 ms with input temporarily
+  disabled; reducedMotion uses immediate reveal. No automatic camera movement or two-hand scale.
+- Select plot / Previous / Next inspects an actual sample; full local date/time/offset, power
+  and provenance are shown. Selection remains stable on append and clears with an explanation
+  when evicted. Missing power is not turned into zero; server simulation remains labelled.
+- Saved MeterLensScene gained only an expandedGraphPrefab reference in this task. Object Detection
+  and Passthrough Camera Access stay disabled; normal passthrough stays enabled.
+- No history requests/tabs, phase bars, energy pulses, CV, persistence, package or backend changes.
+  Existing polling still uses Firestore quota; graphs themselves add no requests.
+
+### Verification and limitations
+
+- 31/31 new pure graph checks + 48/48 REST checks passed using actual C# source in the ignored
+  Logs/RestChecks harness. 29/29 backend tests passed.
+- Full runtime/editor compilation against installed Unity 6000.3.7f1 assemblies passed.
+  This is not a Unity Play Mode, Android/IL2CPP, frame-rate or headset validation result.
+- Menu 6: Run Graph Buffer Checks adds pure checks and prefab import validation inside Unity.
+- Menu 3's existing interaction runner now checks replay data, expansion dimensions, shared
+  samples, resized ray bounds, tether routing, sample inspection, expanded grab/Move, unchanged
+  marker and exact compact-pose restoration. It was compiled, not executed in this session.
+- Saved references, new GUIDs and before/after hashes are reviewed. Existing package/config,
+  compact prefab, materials, SampleScene, API and frontend changes are preserved.
+- Still to test: Unity import, actual ray/hand sample selection, text layout and opacity, fade,
+  expanded grab/suspend recovery, reduced motion and sustained Quest performance. No new API
+  request or cloud write was made to verify graph code.
+
+### Handoff
+
+Open existing MeterLensScene; allow import/reload (preserve unsaved editor work first). Do not
+run the old scene builder. Run menus 6 and 3, then test Live with the existing local server/reader.
+A single dot initially is expected; wait for distinct meter timestamps or use Demo for a quick
+graph replay. Confirm placement before Expand. Build a Development APK for local HTTP and test
+the checklist in docs/meterlens/HANDOFF.md.
+
+Exact new/changed paths are listed in the handoff. No commit or push.

@@ -1,6 +1,30 @@
 # MeterLens MR — native spatial UI specification
 
-Revision: 2026-09-06 / draft 1. Implementation target, not existing functionality. Use [DESIGN_TOKENS.md](DESIGN_TOKENS.md) for all physical sizes, text, colours and motion.
+Revision: 2026-09-08 / session graph slice. The broader design below remains a target, not a claim that every feature exists. Use [DESIGN_TOKENS.md](DESIGN_TOKENS.md) for physical sizes, text, colours and motion.
+
+## Current session graph implementation
+
+- User reported the previous live REST build working. This new graph code is compiled/tested as described in HANDOFF; its visual/interaction acceptance on Quest is still required.
+- One session buffer stores at most 120 timestamp-deduplicated readings. Both views reuse the existing capabilities/latest connection; expanding and inspecting causes no new requests. No startup history fetch. Existing polling still consumes quota.
+- Compact graph uses actual sample time and signed powerW, cyan for non-simulated data, purple for simulated data. Zero samples = waiting; one valid sample = dot; all missing power = unavailable. Nulls, transport interruptions and gaps over graphGapSeconds (Inspector default 30) break the line. Axes include zero, expand with padding, and reset on source/session change. No inferred points or tweened measurements.
+- Expand opens a separate 0.90 × 0.60 m native panel near the saved compact pose, at least 1 m from the head. Compact hides; meter marker stays fixed and the tether targets active-panel bounds. Plot mesh sits 2 mm proud of its card; depth is decorative. Content reveal is 160 ms, or immediate with the existing reducedMotion Inspector option.
+- Existing rail grab and Move fallback act on the expanded surface. Return restores the saved compact pose. Expansion/return is blocked during grab/Move/transition; meter repositioning remains compact-only. Expanded near-limit checks use the nearest panel-face point at release. This is a UI comfort guard, not obstacle detection.
+- Expanded buttons are 48 mm high: Return 230 mm wide, Move/Previous/Next 100 mm, source toggle 48 mm. Plot labels use 15 mm authored TMP size, inspection 16 mm. Compact retains its original dimensions/12 mm chart labels. Verify headset readability; authored font size is not cap height.
+- Select the expanded plot to inspect the nearest sample, or use Previous/Next. Inspection shows full local timestamp/offset, watts and source. Selection stays on the same sample during updates and clears with an explanation upon eviction. Hover-only tooltips and two-hand resizing are deferred.
+- Local Demo replays existing fixture power values every 2 seconds, labelled SIMULATED with relative elapsed time and no physical timestamp. No resume catch-up burst; cumulative fixture totals stay fixed demonstration values. Real and simulated points never mix. Stale/offline plots retain points and truthful badges without fake extension to now.
+- Still excluded: downloaded history, Today/7/30-day tabs, phase readings, energy pulses, CV, persistence, SDK and Vercel changes. Do not run the old scene builder; wiring targets the existing scene.
+
+## Previous REST-only slice (historical)
+
+- The approved v001 Instrument Plate, manual meter placement, grabbing, repositioning and tether exist; the developer reports the fixture version working on Quest. The REST addition needs its own device acceptance.
+- Live is the default. Configure the server origin in `MeterApiConfig_Local`; a blank/invalid origin shows Invalid without sending requests. The existing 48 × 48 mm Menu target now offers two-line **Use Demo / Go Live**, using 13 mm authored TMP font size. It is a source toggle, not the full setup menu. Verify its legibility in headset.
+- Only `powerW`, `energyImportTotalKwh`, `energyExportTotalKwh` and their provenance/freshness bind here. Missing values are `—`; partial quality is visible. Cumulative totals are not period consumption. No phase bars or guessed phases.
+- `GET /api/v1/capabilities` is attempted once per explicit Live session. Resume/retry does not repeat it. Valid recommendations are bounded to 1–300 seconds; missing/failed capabilities use configurable 3 seconds. The client exposes `CapabilitiesAvailable`; no optional views are enabled from this flag.
+- Connecting, Live, Stale, Offline, Invalid, Empty (404) and Simulated are represented. Offline/invalid retain clearly labelled last-known readings and advancing age. Local Demo has no invented freshness or sample timestamp; server simulation stays labelled even when stale/offline.
+- Latest deduplication uses the UTC **timestamp**, scoped by meter/source/simulation provenance, not sampleId. Equal timestamps do not emit new-reading events, even if ID changes; older responses do not replace the current reading. Same-sample age cannot decrease. App suspension stops requests; resume retains deduplication. Explicit Go Live starts a new session/baseline.
+- No history, expanded graph, live sparkline or energy pulses in this slice. The existing fixture sparkline is shown only in labelled local Demo; Live hides it and states that the live graph is not implemented. Expand stays disabled. New-reading events are infrastructure only, not animation triggers yet.
+- Automatic recognition/CV is omitted. Object Detection and Passthrough Camera Access stay disabled in MeterLensScene. Normal passthrough is preserved; manual placement does not depend on camera frames.
+- Local HTTP is allowed in Development Builds only; release builds require HTTPS. No credentials or ingestion tokens enter Unity. See [HANDOFF.md](HANDOFF.md) for setup/checks and remaining acceptance.
 
 ## Architecture boundary
 
@@ -27,7 +51,7 @@ These cadence/timeout settings are proposed client behaviour, not existing Unity
 | Current power | `powerW`, W; nullable signed number |
 | Imported energy total | `energyImportTotalKwh`, cumulative kWh; not today's usage |
 | Exported energy total | `energyExportTotalKwh`, cumulative kWh |
-| Identity/deduplication | `meterId`, `sampleId`; fall back to valid `timestamp` when ID is absent |
+| Identity/deduplication | Preserve `sampleId` as metadata; deduplicate UTC `timestamp` within meter/source provenance |
 | Sample time / received time | ISO `timestamp` / `receivedAt`; display sample time, separate received time in details |
 | Freshness | `freshness.state`, `ageSeconds`, `staleAfterSeconds` (currently 30); not the browser's 20-second heuristic |
 | Quality/provenance | `quality.status`, `source`, `isSimulated`, `meterDataset`, `available` |
@@ -129,7 +153,7 @@ Offer Use demo after failure; never switch silently. Demo is client-local and wr
 
 An optional Demo Phases view may show deterministic L1/L2/L3 values whose sum matches simulated total power; label each view “Simulated phases — not measured”. The real-data fixture retains null phases. Example capture values (29 W, 0.2204 kWh import, 0 export) are dated test evidence, not a claim about current live values.
 
-Pulse gate: placed anchor + tracking valid + valid fresh power + distinct sample in the active source. Deduplicate by `(meterId, sampleId)` when available, otherwise `(meterId, timestamp)`; reject older arrivals. No burst on initial history load, source switch, reconnect backlog or repeated polls. First latest response establishes baseline; subsequent distinct updates can pulse. A genuinely new sample with the same wattage still represents an update.
+Future pulse gate (not implemented): placed anchor + tracking valid + valid fresh power + distinct timestamp in the active meter/source. `sampleId` changes alone do not create a new sample; reject older arrivals. No burst on initial history load, source switch, reconnect backlog or repeated polls. First latest response establishes baseline; subsequent distinct updates can pulse. A genuinely new sample with the same wattage still represents an update.
 
 The cue travels from marker to panel to mean “new reading received”, not literal electron direction or meter polling. For negative power, keep export text/green indicator explicit; the data-update cue does not imply import. Limit one active pulse, no accumulating queue; reduced motion uses static feedback. Freeze effects when data becomes stale/disconnected or placement is lost.
 
