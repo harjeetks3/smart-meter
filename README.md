@@ -1,5 +1,8 @@
 # Smart Meter Energy Transparency
 
+**Teammates taking over the project:** start with [TEAM_HANDOFF.md](TEAM_HANDOFF.md) for the
+final branch, APK, account transfer, Windows/Quest setup and operation without the original laptop.
+
 This repository contains the existing web and data layer for the **Smartify a
 Digital Meter for Energy Transparency** university project. It reads a Holley
 DTZ541 meter, stores readings in Firebase Firestore, and serves the browser

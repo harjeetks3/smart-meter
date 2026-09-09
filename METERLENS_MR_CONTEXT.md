@@ -6,11 +6,11 @@
 
 - Last updated: 2026-09-08 (Europe/Berlin).
 - Repository: `https://github.com/harjeetks3/smart-meter`.
-- Inspected HEAD: `a74c8cf` (`Add live MeterLens graphs and expanded panel interactions`); earlier inspected UI baseline `3a6dff5`, Quest baseline `63249db`, dashboard correction `6e5c48c`, Phase 0–2 `2e582f5`.
-- Authoritative checkout: `C:\Dev\smart-meter`, outside OneDrive; Unity project: `unity/MeterLensMR`. The tree was clean at the start of the energy-pulse task; the prior graph work is committed. This task's pulse changes remain uncommitted. Preserve unrelated work; no commit/push is authorised.
+- Inspected handoff baseline: `383653d5e2adbc27aced3d6055e3c7a7902a4ec8`, branch `meterlens-ui`; local and cached origin references match. Earlier graph baseline `a74c8cf`, UI baseline `3a6dff5`, Quest baseline `63249db` and Phase 0–2 `2e582f5` remain historical.
+- Authoritative checkout: `C:\Dev\smart-meter`, outside OneDrive; Unity project: `unity/MeterLensMR`. The application work is committed; the tree was clean at handoff preparation. Only handoff documentation is newly uncommitted. No commit/push is authorised in this task.
 - The developer reports the Quest 3 build, simulated Instrument Plate and interactions now work on-device. Earlier generic-detection tests remain historical evidence, not the current product direction.
 - User reports the live REST build working after correcting the API origin's missing http://. This is user-reported acceptance, not an independent retest of every recovery path. Preserve the configured local API address.
-- User subsequently reported the compact/expanded graph version working. This is user-reported acceptance, not verification of every regression case. Energy pulses, Effects controls and explicit Demo spike warnings are now implemented; their new Editor/Quest visual acceptance is still required. See Unity context §10 and HANDOFF.
+- User reports the final graph/energy-effects version works well on Quest and has frozen features for submission. This is reported acceptance, not a measured pass of every failure/performance case. See Unity context §11 and TEAM_HANDOFF.md for transfer to teammates without the developer's laptop.
 - Computer vision remains omitted. Object Detection and Passthrough Camera Access stay inactive; normal passthrough/manual placement remain. Persistent anchors and downloaded history are not implemented.
 - Deployment state, cloud-key rotation and historical-data coverage were not reverified. Earlier cloud/security observations below are retained as dated evidence, not a new claim that owner actions remain undone.
 - Shared UI design handoff: [docs/meterlens/DESIGN_BRIEF.md](docs/meterlens/DESIGN_BRIEF.md), [UI_SPEC.md](docs/meterlens/UI_SPEC.md), [DESIGN_TOKENS.md](docs/meterlens/DESIGN_TOKENS.md), [HANDOFF.md](docs/meterlens/HANDOFF.md), [exports/README.md](docs/meterlens/exports/README.md). Physical UI values are proposed targets pending Quest validation.
@@ -81,7 +81,7 @@ The original `SampleScene` is preserved. `MeterLensScene` is the current app sce
 - Phase 0–2 code is committed; physical Phase 2 capture acceptance is recorded. Confirm external security/deployment actions with the owner rather than inferring their state from old notes.
 - Phase 3 basic Quest smoke test passed by developer report. Target-frame-rate and comprehensive input/recovery acceptance are not yet measured.
 - Instrument Plate v001 has live scalar binding, session graphs, expanded grab/Move/Return, sample inspection and new-reading energy effects. Historical tabs/persistence remain pending. Effects adds no polling or writes.
-- Next: import scripts and test graph growth, gaps, expansion, sample selection and return pose in Editor/Quest. Follow [HANDOFF.md](docs/meterlens/HANDOFF.md). Keep the local API configuration; no Vercel step yet.
+- Next: complete the teammate account/equipment transfer and replacement-PC live test in [TEAM_HANDOFF.md](TEAM_HANDOFF.md). Features are frozen for submission; no Vercel migration was performed.
 - The Unity context's older detection-driven proposal is superseded by the explicit no-CV decision and §8. Do not enable detection or rebuild from SampleScene as a REST setup step.
 - Agree on file ownership between Claude Design, Unity Claude agent and Codex via `docs/meterlens/HANDOFF.md`; one writer per path. Do not change scene/package versions as incidental design work.
 
@@ -1054,3 +1054,18 @@ Before ending a MeterLens MR work session:
   UI_SPEC and HANDOFF with exact paths and device checklist. Historical records remain intact.
 - Next: import, run menus 7 and 3, test effects in Demo and Live on Quest before historical tabs.
   No staging, commit or push.
+
+### 2026-09-08 - Submission freeze and teammate transfer
+
+- User reports the final effects version works well on Quest; development stops for submission.
+  Application baseline 383653d on meterlens-ui is committed and matches cached origin at inspection.
+- Developer leaves the country with their laptop. Created TEAM_HANDOFF.md for replacement Windows
+  PC setup, actual npm commands, Firebase access, correct Unity version, new API origin/rebuild,
+  app installation/signing caveat, explicit offline Demo and acceptance without the departing laptop.
+- Prepared an ignored Builds handoff archive with latest named APK, safe .env.example, docs and
+  checksums. Actual app label cj1, package com.UnityTechnologies.com.unity.template.urpblank, 0.1.0.
+  Latest APK is selected by file date/name; matching it to the installed tested binary is not proven.
+- No real credentials, source Git history or personal accounts packaged. Teammates must receive
+  GitHub/Firebase access, agree Quest ownership, configure secrets and perform the live migration test.
+- Updated current context and documentation links; preserved earlier implementation test records.
+  No runtime/scene/package changes, commit, push or external sharing in this task.

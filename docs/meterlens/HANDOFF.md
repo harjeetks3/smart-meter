@@ -1,5 +1,10 @@
 # MeterLens MR — shared handoff
 
+**2026-09-08 submission update:** the user reports the final effects build works well on Quest
+and has stopped feature development. Use [TEAM_HANDOFF.md](../../TEAM_HANDOFF.md) for transfer
+to teammates, APK details and the replacement-PC checklist. The pending checks below are historical
+coding-session records; exhaustive failure/performance and teammate migration tests are not claimed.
+
 Last updated: 2026-09-08. Stage: user reports live REST and graphs working; energy pulses/Effects controls implemented, awaiting their Editor/Quest acceptance. No commit/push.
 
 ## Current energy-pulse handoff — start here

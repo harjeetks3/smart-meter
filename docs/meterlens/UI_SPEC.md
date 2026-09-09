@@ -1,5 +1,9 @@
 # MeterLens MR — native spatial UI specification
 
+Submission update, 2026-09-08: the user reports the final effects version working well on Quest.
+Features are frozen. See [TEAM_HANDOFF.md](../../TEAM_HANDOFF.md) for teammate operation. Earlier
+pending-device notes below describe the coding-session evidence; no exhaustive test pass is implied.
+
 Revision: 2026-09-08 / energy-pulse slice. The broader design below remains a target, not a claim that every feature exists. Use [DESIGN_TOKENS.md](DESIGN_TOKENS.md) for physical sizes, text, colours and motion.
 
 ## Current energy-pulse implementation

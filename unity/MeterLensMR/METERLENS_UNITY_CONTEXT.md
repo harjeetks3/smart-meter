@@ -2,9 +2,9 @@
 
 Standalone Meta Quest 3 mixed-reality energy dashboard.
 
-Current: §10 records the energy-pulse/Effects slice. User reports the prior live REST and
-compact/expanded graph versions working. New pulse controls, motion and warning device acceptance
-are still pending. Historical sections below retain the evidence available at their own dates.
+Current: §11 records teammate handoff. The user reports the final energy-effects version works
+well on Quest and has frozen features for submission. Transfer to a teammate's computer still
+requires its own live acceptance test. Historical sections retain evidence available at their dates.
 Last updated: 2026-09-08. Authoritative project: `C:\Dev\smart-meter\unity\MeterLensMR`.
 Sections 1–7 retain historical editor/device evidence from 2026-09-06. Section 8 records the
 current REST implementation, file/compile checks and remaining device acceptance; those are
@@ -584,3 +584,24 @@ Exact new/changed paths are listed in the handoff. No commit or push.
   verify actual ray targeting, overlay occlusion, pulse visibility, motion comfort, tracking/focus
   loss, stale/offline/recovery and source switching on Quest before starting historical tabs.
 - Exact authored-file inventory is in HANDOFF. No staging, commit or push; historical §§1–9 preserved.
+
+## 11. Submission and teammate handoff — 2026-09-08
+
+- The user reports the final application/effects work well on Quest and has frozen development.
+  This is user-reported acceptance, not an independently measured full regression/performance pass.
+- Baseline 383653d5e2adbc27aced3d6055e3c7a7902a4ec8, branch meterlens-ui; application changes
+  are committed. Handoff documentation is a subsequent change requiring an owner commit/push.
+- The developer takes their laptop abroad. Teammates must host the meter reader and API themselves;
+  installed local Demo works independently. TEAM_HANDOFF.md at repository root is the operational guide.
+- Saved source origin http://192.168.50.18:3000 is the previous PC. Set MeterApiConfig_Local.asset
+  to the new PC's reachable LAN origin and rebuild a Development APK for HTTP. No runtime URL editor.
+- Latest named APK: Builds/MeterLensMR-cleanlatestwithlatestfix.apk, 150229277 bytes, 2026-09-08
+  12:33:52 local file time. SHA256 52F3CA16FADA7BCCF81BBD9A003BBE837383A2EEE11220A47647B74C516F525B.
+  Manifest inspected: label cj1, package com.UnityTechnologies.com.unity.template.urpblank,
+  version 0.1.0 / code 1. Exact correspondence to installed/tested headset binary is unverified.
+- Ignored Builds/MeterLens-Team-Handoff-2026-09-08.zip contains APK, safe configuration template,
+  operational/reference docs and integrity manifest. No secrets. Share separately from Git.
+- Still external: account invitations/credential setup, Quest ownership/developer access, optional
+  video and live acceptance on a teammate's PC with departing laptop off. Do not factory-reset the
+  working Quest before verifying reinstall access. Different debug keys can prevent in-place updates.
+- No Unity runtime, scene, prefab or package changes for handoff. Historical §§1–10 retained.
