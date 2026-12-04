@@ -1,0 +1,19 @@
+[Unit]
+Description=MeterLens local-to-Firebase publisher (no USB reader)
+Wants=network-online.target meterlens-local.service
+After=network-online.target meterlens-local.service
+
+[Service]
+Type=simple
+User=pi3
+WorkingDirectory=/home/pi3/Desktop/Smart-meter-final
+ExecStart=/usr/local/bin/node --env-file-if-exists=/home/pi3/Desktop/Smart-meter-final/.env --env-file-if-exists=/home/pi3/.config/meterlens/cloud.env /home/pi3/Desktop/Smart-meter-final/meter-cloud-publisher.cjs
+Environment=METER_LOCAL_API_URL=http://127.0.0.1:3000
+Environment=METER_CLOUD_PUBLISH_INTERVAL_MS=10000
+PrivateDevices=true
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

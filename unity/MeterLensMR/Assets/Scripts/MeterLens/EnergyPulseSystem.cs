@@ -40,8 +40,8 @@ namespace MeterLens
             _pulse.sharedMaterial = owner.Tether.PulseMaterial;
             _pulse.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _pulse.receiveShadows = false; _pulse.enabled = false;
-            owner.Panel.gameObject.AddComponent<EnergyEffectsControls>().Build(this, owner.Panel);
-            owner.Expanded.Surface.gameObject.AddComponent<EnergyEffectsControls>().Build(this, owner.Expanded.Surface);
+            owner.Panel.gameObject.AddComponent<EnergyEffectsControls>().Build(this, owner.Panel, owner.DataConnection);
+            owner.Expanded.Surface.gameObject.AddComponent<EnergyEffectsControls>().Build(this, owner.Expanded.Surface, owner.DataConnection);
             _markerLabel = EnergyEffectsControls.CreateMarkerLabel(owner.Marker.transform, owner.Panel);
             owner.DataConnection.StateChanged += OnState;
             owner.DataConnection.NewReading += OnReading;

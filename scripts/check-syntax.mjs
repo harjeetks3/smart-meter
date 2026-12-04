@@ -12,6 +12,10 @@ const files = [
   'api/v1/readings/index.js',
   'api/v1/readings/latest.js',
   'meter.cjs',
+  'meter-local.cjs',
+  'meter-cloud-publisher.cjs',
+  'local-server.js',
+  'api/local-readings-store.js',
   'meter-obis.cjs',
   'hardware/index-firebase.js',
   'hardware/logger_sqlite.js',
@@ -22,6 +26,9 @@ const files = [
   'test/meter-obis.test.js',
   'test/readings.test.js',
   'test/v1-handlers.test.js',
+  'test/local-mode.test.js',
+  'test/cloud-publisher.test.js',
+  'test/dashboard-security.test.js',
 ];
 
 for (const file of files) {

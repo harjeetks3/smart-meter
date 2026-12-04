@@ -1,3 +1,11 @@
+# Current setup (4 December 2026)
+
+The current implementation is on `main`; the historical handoff below describes
+an earlier Windows/cloud setup. Prefer README.md for the local Pi reader,
+SQLite API, separate cloud publisher and runtime Quest Server control.
+Both local and cloud operation were verified during the presentation. Secrets
+are configured separately and are deliberately absent from this repository.
+
 # MeterLens MR — teammate handoff
 
 Prepared 8 September 2026. The original developer is leaving the country and taking their laptop.
@@ -6,7 +14,7 @@ meter reader and local API for live use. Unreal Engine is not used by this proje
 
 ## Start here
 
-- Repository: https://github.com/harjeetks3/smart-meter (private).
+- Repository: https://github.com/harjeetks3/smart-meter .
 - Working branch: **meterlens-ui**. Do not assume main contains the final implementation.
 - Application baseline: **383653d5e2adbc27aced3d6055e3c7a7902a4ec8**. Local branch and cached
   origin reference matched at preparation; no fresh remote fetch was performed for this document.
@@ -16,8 +24,8 @@ meter reader and local API for live use. Unreal Engine is not used by this proje
 - App version: **0.1.0**, Android version code **1**.
 - User reports live readings, graphs, expanded interactions and the final energy effects working
   well on Quest. This is reported acceptance, not a recorded pass of every failure/comfort test.
-- Current source API origin: **http://192.168.50.18:3000** (the departing developer's PC).
-  It must be replaced for another host. The app has no in-headset API address editor.
+- The source defaults to the original PC's API address. In an APK built with the Server
+  setting, change this address in the headset. The original handoff APK predates the setting.
 
 ## What is finished
 
@@ -138,8 +146,6 @@ Connect PC and Quest to the same trusted Wi-Fi. Guest/campus networks may isolat
 use an approved network where they can reach each other. Run `ipconfig` and use the active
 network adapter's IPv4 address, not its gateway, VPN address or localhost.
 
-In Unity's Project window, select **Assets/Data/MeterLens/MeterApiConfig_Local.asset**.
-Set Base Url to **http://NEW-PC-IP:3000** with the actual address, and keep Start In Demo off.
 Allow the Node server through Windows Firewall on the trusted Private network if prompted;
 do not disable the firewall. Test `http://NEW-PC-IP:3000/api/v1/readings/latest` from another
 device on that network before troubleshooting Unity.
@@ -148,8 +154,10 @@ Open MeterLensScene and use the existing Meta Quest build platform/profile with 
 enabled for local HTTP. Verify MeterLensScene is included. Leave Object Detection and Passthrough
 Camera Access disabled; the normal passthrough layer remains enabled. Do not run the old scene builder.
 Connect Quest by a data-capable USB cable, authorize USB debugging, select it as Run Device, and
-Build And Run. This installs a new app containing the new API address. A changed PC/network IP
-later requires another config update/build; arrange a DHCP reservation if your team controls the router.
+Build And Run. In the updated app, place and confirm the meter marker, then select **Server**.
+Tap **Clear** to replace the old address, enter the PC's IPv4 address (add `:PORT` if the server
+uses a port other than 3000), then select **Connect**. The app switches to Live and saves the
+address on the headset. Use the same controls whenever the IP changes.
 
 ## APK backup and installation
 

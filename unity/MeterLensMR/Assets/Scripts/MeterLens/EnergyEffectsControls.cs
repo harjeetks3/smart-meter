@@ -9,32 +9,31 @@ namespace MeterLens
     public sealed class EnergyEffectsControls : MonoBehaviour
     {
         private EnergyPulseSystem _effects;
+        private DataConnectionManager _connection;
         private float _nextRefresh;
-        private GameObject _overlay;
+        private GameObject _overlay, _serverOverlay;
         private TMP_Text _warning, _threshold, _help;
+        private TMP_Text _serverAddress, _serverError;
+        private string _addressDraft;
         private Button _open, _pulses, _motion, _warningToggle, _minus, _plus, _spike;
 
-        public void Build(EnergyPulseSystem effects, InstrumentPlatePanel surface)
+        public void Build(EnergyPulseSystem effects, InstrumentPlatePanel surface, DataConnectionManager connection)
         {
             _effects = effects;
+            _connection = connection;
             var canvas = surface.canvas.transform;
             float width = surface.IsExpanded ? 900 : 600;
             float footerY = surface.IsExpanded ? 532 : 348;
             float effectsX = surface.IsExpanded ? 604 : 388;
-            float effectsW = surface.IsExpanded ? 212 : 132;
+            float effectsW = surface.IsExpanded ? 102 : 68;
             _open = Button(surface.moveButton, canvas, "EnergyEffects", "Effects", effectsX, footerY, effectsW,
-                () => _overlay.SetActive(!_overlay.activeSelf));
+                () => { _serverOverlay.SetActive(false); _overlay.SetActive(!_overlay.activeSelf); });
+            Button(surface.moveButton, canvas, "ServerSettings", "Server", effectsX + effectsW + 8, footerY,
+                surface.IsExpanded ? 102 : 56, ToggleServerSettings);
             _warning = Label(canvas, surface, "HighUsageStatus", 24, surface.IsExpanded ? 69 : 65, width-48, 16, 12);
             _warning.color = MeterLensDesignTokens.StatusStale;
 
-            _overlay = new GameObject("EnergyEffectsMenu", typeof(RectTransform), typeof(Image));
-            _overlay.transform.SetParent(canvas, false);
-            float height = surface.IsExpanded ? 430 : 251;
-            Place((RectTransform)_overlay.transform, 24, surface.IsExpanded ? 86 : 81, width-48, height);
-            var overlayPosition = _overlay.transform.localPosition;
-            _overlay.transform.localPosition = new Vector3(overlayPosition.x, overlayPosition.y, -4);
-            var backing = _overlay.GetComponent<Image>();
-            backing.color = MeterLensDesignTokens.SurfacePanel; backing.raycastTarget = true;
+            _overlay = CreateOverlay(surface, "EnergyEffectsMenu");
             float offset = (width-600)/2;
             Label(_overlay.transform, surface, "Heading", 12, 4, width-72, 24, 18).text = "Energy effects · session settings";
             _pulses = Button(surface.moveButton, _overlay.transform, "PulsesToggle", "", offset+12, 36, 168,
@@ -59,7 +58,81 @@ namespace MeterLens
             surface.footerHintText.textWrappingMode = TextWrappingModes.Normal;
             surface.footerHintText.overflowMode = TextOverflowModes.Ellipsis;
             _overlay.SetActive(false);
+            BuildServerSettings(surface);
             Refresh();
+        }
+
+        private static GameObject CreateOverlay(InstrumentPlatePanel surface, string name)
+        {
+            var overlay = new GameObject(name, typeof(RectTransform), typeof(Image));
+            overlay.transform.SetParent(surface.canvas.transform, false);
+            Place((RectTransform)overlay.transform, 24, surface.IsExpanded ? 86 : 81,
+                surface.IsExpanded ? 852 : 552, surface.IsExpanded ? 430 : 251);
+            overlay.transform.localPosition += Vector3.back * 4;
+            overlay.GetComponent<Image>().color = MeterLensDesignTokens.SurfacePanel;
+            return overlay;
+        }
+
+        private void BuildServerSettings(InstrumentPlatePanel surface)
+        {
+            _serverOverlay = CreateOverlay(surface, "ServerAddressMenu");
+            var parent = _serverOverlay.transform;
+            float left = surface.IsExpanded ? 162 : 12;
+            float top = surface.IsExpanded ? 84 : 0;
+            Label(parent, surface, "Heading", left, top + 4, 520, 24, 18).text = "Meter server address";
+            _serverAddress = Label(parent, surface, "Address", left, top + 28, 520, 28, 20);
+            _serverError = Label(parent, surface, "AddressError", left, top + 216, 520, 30, 14);
+            _serverError.color = MeterLensDesignTokens.StatusError;
+
+            const string keys = "123456789.0:";
+            for (int i = 0; i < keys.Length; i++)
+            {
+                char key = keys[i];
+                Button(surface.moveButton, parent, "AddressKey" + i, key.ToString(),
+                    left + i % 4 * 64, top + 60 + i / 4 * 52, 56, () =>
+                    {
+                        if (_addressDraft.Length < 21) SetAddressDraft(_addressDraft + key);
+                    });
+            }
+            Button(surface.moveButton, parent, "AddressDelete", "Delete", left + 268, top + 60, 120, () =>
+            {
+                if (_addressDraft.Length > 0) SetAddressDraft(_addressDraft.Substring(0, _addressDraft.Length - 1));
+            });
+            Button(surface.moveButton, parent, "AddressClear", "Clear", left + 400, top + 60, 120,
+                () => SetAddressDraft(string.Empty));
+            Label(parent, surface, "AddressHelp", left + 268, top + 112, 252, 48, 14).text =
+                "Enter the PC's IPv4 address.\nDefault port is 3000.";
+            Button(surface.moveButton, parent, "AddressConnect", "Connect", left + 268, top + 164, 120, ApplyServerAddress);
+            Button(surface.moveButton, parent, "AddressCancel", "Cancel", left + 400, top + 164, 120,
+                () => _serverOverlay.SetActive(false));
+            _serverOverlay.SetActive(false);
+        }
+
+        private void ToggleServerSettings()
+        {
+            if (_serverOverlay.activeSelf)
+            {
+                _serverOverlay.SetActive(false);
+                return;
+            }
+            _overlay.SetActive(false);
+            var origin = _connection.ServerOrigin;
+            SetAddressDraft(origin != null && origin.HostNameType == System.UriHostNameType.IPv4
+                ? $"{origin.Host}:{origin.Port}" : string.Empty);
+            _serverOverlay.SetActive(true);
+        }
+
+        private void SetAddressDraft(string address)
+        {
+            _addressDraft = address;
+            _serverAddress.text = address.Length == 0 ? "e.g. 192.168.1.20:3000" : address;
+            _serverError.text = string.Empty;
+        }
+
+        private void ApplyServerAddress()
+        {
+            if (_connection.TryConnectToServer(_addressDraft, out var error)) _serverOverlay.SetActive(false);
+            else _serverError.text = error;
         }
 
         private void LateUpdate()
@@ -83,7 +156,11 @@ namespace MeterLens
                 : !_effects.Policy.WarningEnabled ? "Enable Warning to test a simulated spike."
                 : "3 simulated samples at 125% of threshold. Not a safety alarm.";
         }
-        private void OnDisable() { if (_overlay != null) _overlay.SetActive(false); }
+        private void OnDisable()
+        {
+            if (_overlay != null) _overlay.SetActive(false);
+            if (_serverOverlay != null) _serverOverlay.SetActive(false);
+        }
 
         private static void Toggle(Button button, string text, bool on)
         {

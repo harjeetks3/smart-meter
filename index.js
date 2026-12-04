@@ -20,12 +20,9 @@ app.all('/api/v1/readings/latest', latestHandler);
 app.all('/api/v1/readings', historyHandler);
 app.all('/api/v1/capabilities', capabilitiesHandler);
 
-// Tell Express to serve the dashboard assets after API routes. This prevents
-// the physical api/v1/readings directory from causing a trailing-slash redirect.
-app.use(express.static(__dirname));
-
-// Fallback: If someone visits "/", send the index.html file.
-app.get('/', (req, res) => {
+// Serve only the dashboard. Never expose the project directory: it can contain
+// runtime credentials, databases, source, and dependency files.
+app.get(['/', '/index.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });
 

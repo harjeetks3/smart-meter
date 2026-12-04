@@ -6,6 +6,20 @@ node_modules/
 !.env.example
 *firebase-adminsdk*.json
 service-account*.json
+*service*account*.json
+*credentials*.json
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+.aws/
+.ssh/
+.config/
+.codex/
+.agents/
 
 # Local tooling and generated files
 .vercel/
@@ -13,6 +27,13 @@ service-account*.json
 *.db
 *.db-shm
 *.db-wal
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.bundle
 
 # Unity-generated folders (for the later MeterLens MR project)
 [Ll]ibrary/

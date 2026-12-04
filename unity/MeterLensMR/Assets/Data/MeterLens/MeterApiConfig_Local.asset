@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5df8da4b84c4e32ae59a9a31f000004, type: 3}
   m_Name: MeterApiConfig_Local
   m_EditorClassIdentifier: Assembly-CSharp::MeterLens.MeterApiConfig
-  baseUrl: http://192.168.50.18:3000
+  baseUrl:
   startInDemo: 0
   fallbackPollSeconds: 3
   timeoutSeconds: 10

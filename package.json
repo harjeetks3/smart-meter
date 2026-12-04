@@ -12,6 +12,8 @@
     "meter": "node --env-file-if-exists=.env meter.cjs",
     "meter:capture": "node --env-file-if-exists=.env meter.cjs --capture-once",
     "meter:once": "node --env-file-if-exists=.env meter.cjs --write-once",
+    "local": "node --env-file-if-exists=.env meter-local.cjs",
+    "publish:cloud": "node --env-file=.env meter-cloud-publisher.cjs",
     "simulate": "node hardware/simulate.js",
     "start": "node index.js",
     "test": "node --test"

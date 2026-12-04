@@ -8,8 +8,11 @@ namespace MeterLens
     /// <summary>Read-only latest polling. Never contacts ingestion, Firebase or history routes.</summary>
     public sealed class DataConnectionManager : MonoBehaviour
     {
+        private const string ServerAddressKey = "MeterLens.ServerAddress";
+
         [SerializeField] private MeterApiConfig config;
         public MeterApiConfig Config => config;
+        public Uri ServerOrigin => _serverOverride ?? (config != null && config.TryBaseUri(out var origin) ? origin : null);
         public bool IsDemo { get; private set; }
         public int SourceSessionVersion { get; private set; }
         public float PollSeconds { get; private set; } = 3;
@@ -23,6 +26,7 @@ namespace MeterLens
         private Coroutine _poll;
         private UnityWebRequest _request;
         private Uri _baseUri;
+        private Uri _serverOverride;
         private bool _initialized, _paused, _capabilitiesAttempted;
         private double _nextDisplay;
         private int _generation;
@@ -32,7 +36,34 @@ namespace MeterLens
             if (_initialized) return;
             _initialized = true;
             _fixture = fixture;
+            MeterApiConfig.TryBaseUri(PlayerPrefs.GetString(ServerAddressKey), out _serverOverride);
             if (config != null && config.startInDemo) UseDemo(); else UseLive();
+        }
+
+        public bool TryConnectToServer(string address, out string error)
+        {
+            if (config == null)
+            {
+                error = "Connection configuration unavailable";
+                return false;
+            }
+            if (!MeterApiConfig.TryLanOrigin(address, out var origin))
+            {
+                error = "Enter the server IPv4 address and optional port";
+                return false;
+            }
+            if (Application.platform == RuntimePlatform.Android && origin.IsLoopback)
+            {
+                error = "Use the server PC's LAN address";
+                return false;
+            }
+
+            _serverOverride = origin;
+            PlayerPrefs.SetString(ServerAddressKey, origin.GetLeftPart(UriPartial.Authority));
+            PlayerPrefs.Save();
+            UseLive();
+            error = null;
+            return true;
         }
 
         public void ToggleSource() { if (IsDemo) UseLive(); else UseDemo(); }
@@ -53,14 +84,14 @@ namespace MeterLens
             SourceSessionVersion++;
             StopRequests();
             IsDemo = false;
-            _baseUri = null;
+            _baseUri = ServerOrigin;
             _session = new MeterReadingSession();
             CapabilitiesAvailable = false;
             _capabilitiesAttempted = false;
             PollSeconds = config != null ? SafeSeconds(config.fallbackPollSeconds, 3) : 3;
-            if (config == null || !config.TryBaseUri(out _baseUri))
+            if (config == null || _baseUri == null)
             {
-                _session.Fail(MeterConnectionState.Invalid, "Set API base URL in MeterApiConfig");
+                _session.Fail(MeterConnectionState.Invalid, "Open Server to enter the API address");
                 Publish();
                 return;
             }

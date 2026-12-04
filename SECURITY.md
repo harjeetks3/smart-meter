@@ -29,7 +29,7 @@ and installing `git-filter-repo`, a repository owner can remove the old file
 from all history with a command of this form:
 
 ```text
-git filter-repo --path smart-meter-project-497ac-firebase-adminsdk-fbsvc-98a2a903d2.json --invert-paths
+git filter-repo --path path/to/exposed-service-account.json --invert-paths
 ```
 
 Then review the rewritten repository, force-push the affected branches and
@@ -53,18 +53,44 @@ remain revoked permanently.
 Report suspected credential exposure privately to the repository owner rather
 than opening a public issue containing the secret.
 
+## Publication review (4 December 2026)
+
+The publication review checks both current files and Git history, not only
+`.gitignore`. The early service-account credential is removed from the prepared
+publication branches. Personal Windows home paths are replaced with placeholders;
+the Unity server configuration has no personal IP address. Historical local
+backups and audit reports stay in the ignored `.utmp` directory and must never
+be uploaded or attached to a public issue or release.
+
+The historical key differs from the current runtime key and was absent from
+Google's published service-account certificate list at review time. This is a
+limited check, not an IAM audit. Keep the exposed key revoked permanently and
+check all other clones, forks and cached references if it was shared elsewhere.
+
+The GitHub workflow scans the complete fetched history using checksum-verified
+Gitleaks, with redacted output. Checkout/setup actions are pinned to commit SHAs,
+workflow permissions are read-only, and tests run without real Firebase access.
+
+Runtime credentials belong in environment-managed configuration. The Pi cloud
+publisher can load a separate private `~/.config/meterlens/cloud.env` after its
+legacy `.env`; keep the directory at mode `700` and the file at `600`. The Quest
+receives readings from the API and has no Firebase key. Neither local web server
+serves arbitrary files from the application directory.
+
 ## Dependency audit status
 
-On 2026-07-14, non-breaking npm security updates and a deliberate migration to
-Firebase Admin SDK 14 reduced the production audit from 21 findings to 11. The
-remaining report contains 9 moderate and 2 critical findings:
+On 4 December 2026, `npm audit fix --ignore-scripts` applied compatible updates,
+reducing the production audit from 23 findings to 6: 4 moderate and 2 critical.
+The remaining findings are in the legacy `smartmeter-obis` dependency chain:
+`request`, `form-data`, `qs`, `tough-cookie`, and `uuid`. npm reports no automatic
+fix for this chain.
 
-- The critical findings come from the deprecated `request`/`form-data` chain
-  pulled in by `smartmeter-obis`. npm reports no fix for that package chain.
-- The remaining Google-client UUID findings have no safe current audit action;
-  npm's forced suggestion would downgrade Firebase Admin across major versions.
+These are unresolved dependency advisories. A successful secret scan or test run
+does not mean that the dependency audit is clean. The current reader uses serial
+SML transport; avoid the legacy library's HTTP transports and keep the meter host
+on a trusted private network. Replacing the obsolete reader dependency needs
+separate hardware validation.
 
-Do not run `npm audit fix --force` for this project. Keep the physical meter
-reader on a trusted local host with no inbound network exposure, and replace or
-isolate the legacy `smartmeter-obis` dependency when Phase 2 introduces captured
-SML fixtures. Re-run the audit whenever the lock file changes.
+Do not use `npm audit fix --force` or hide these findings with an audit allowlist.
+Re-run `npm audit --omit=dev` after dependency changes and review the current
+advisories before deploying a publicly reachable service.

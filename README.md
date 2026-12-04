@@ -5,16 +5,20 @@ final branch, APK, account transfer, Windows/Quest setup and operation without t
 
 This repository contains the existing web and data layer for the **Smartify a
 Digital Meter for Energy Transparency** university project. It reads a Holley
-DTZ541 meter, stores readings in Firebase Firestore, and serves the browser
-dashboard plus the REST API that will power **MeterLens MR** on Meta Quest 3.
+DTZ541 meter, stores readings locally in SQLite, and serves the browser dashboard and
+**MeterLens MR** on Meta Quest 3. An optional publisher also sends current
+readings to Firebase Firestore for the hosted Vercel dashboard.
 
 ## Current data path
 
 ```text
-Holley DTZ541 -> Bayha SA0013 USB optical head -> meter reader -> Firestore -> REST API -> web or MR client
+Holley DTZ541 -> Bayha SA0013 USB optical head -> local reader -> SQLite + local API -> Quest / local dashboard
+                                                        -> cloud publisher -> Firestore -> Vercel API / dashboard
 ```
 
-The supported acquisition program is `meter.cjs`. It persists:
+Use `meter-local.cjs` for local acquisition, with `meter-cloud-publisher.cjs`
+when cloud uploads are wanted. `meter.cjs` remains an alternative direct-to-cloud
+reader. Run only one physical reader at a time. The mapping supports:
 
 - `1-0:16.7.0*255`: current total active power in watts
 - `1-0:1.8.0*255`: cumulative imported energy in kWh
@@ -49,17 +53,20 @@ frequency through the optical interface.
 The application currently uses REST polling. It has no WebSocket or SSE
 endpoint. See `docs/API_V1.md` for the exact payload and error contract.
 
-The browser dashboard loads at most 1,000 historical readings once when the
+The browser dashboard loads at most 20 historical readings once when the
 page opens, then polls only `/api/v1/readings/latest` every 10 seconds. New
 samples are merged into the page in memory. Older pages are fetched only when
-the user selects **Load older records**. The legacy `/api/data` route remains
+the user selects **Load 20 older records**. Loaded samples stay in the graph
+while new live samples are merged in memory. All history requests are capped
+at 20 records on the server; larger requested limits return `400`. The legacy
+`/api/data` route also returns at most 20 records. It remains
 available for compatibility but is no longer used by the dashboard refresh
 loop.
 
 ## Requirements
 
-- Node.js 22 or newer
-- A Firebase project with Firestore
+- Node.js 24 or newer for local SQLite operation
+- A Firebase project with Firestore for optional cloud operation
 - For real meter capture: the Bayha SA0013 USB optical head visible as a serial port
 
 ## Install and run locally
@@ -135,6 +142,89 @@ Linux/Raspberry Pi. Set `METER_SERIAL_PORT`, `METER_SERIAL_BAUDRATE=9600`,
 `GOOGLE_APPLICATION_CREDENTIALS` can point to a service-account file stored
 outside this repository.
 
+## Run entirely locally, without Firebase
+
+Use Node.js 24 or newer for this mode. Connect the optical USB reader to the
+computer serving the API, stop any other meter reader/API using the same serial
+port or TCP port, then run:
+
+```powershell
+npm run local
+```
+
+This separate runner stores real readings in `meter-local.db` (SQLite), serves
+the same dashboard and v1 API on port 3000, and never initializes Firebase or
+uploads local readings. It does not import the existing cloud history. The
+headset uses the serving computer's LAN IP exactly as before. Check
+`/api/local-status`: it must report `mode: "local"` and `firebaseEnabled: false`.
+Verify that `/api/v1/readings/latest` reports `quality.source: "meter"`,
+`quality.isSimulated: false`, and advancing timestamps. Wi-Fi/LAN connectivity
+is still required between the headset and server; internet is not required.
+
+For a credential-free Pi launch from the project directory:
+
+```bash
+METER_SERIAL_PORT=/dev/ttyUSB0 node meter-local.cjs
+```
+
+For this project's Pi (`pi3`, `/home/pi3/Desktop/Smart-meter-final`), the unit in
+`hardware/meterlens-local.service` starts the local reader/API after reboot and
+restricts that service's IP traffic to private/local networks. Adjust paths and
+user before installing it on another machine. Run only one service at a time:
+
+```bash
+# Switch to local mode after installing the local service unit.
+sudo systemctl disable --now smartmeter.service
+sudo systemctl enable --now meterlens-local.service
+
+# Switch back to the original Firebase mode if needed.
+sudo systemctl disable --now meterlens-local.service
+sudo systemctl enable --now smartmeter.service
+```
+
+The older Pi-specific `database.sqlite` fallback is separate from this local
+database. Saving a fallback reading there does not make the original
+Firestore-backed API work without internet.
+
+## Local VR plus live Vercel readings
+
+Keep `meterlens-local.service` running as the only USB meter reader. The separate
+`meter-cloud-publisher.cjs` reads its loopback API and uploads a fresh physical
+sample to Firestore about every 10 seconds. It opens no serial port, queries no
+Firestore documents, skips stale/simulated samples, and uses deterministic cloud
+document IDs to avoid duplicates on retries. Upload failures do not stop local
+VR. The measurement timestamp is preserved independently of the upload timestamp.
+
+For the configured Pi, install `hardware/meterlens-cloud-publisher.service` as
+`/etc/systemd/system/meterlens-cloud-publisher.service`, reload systemd, and run:
+
+```bash
+sudo systemctl enable --now meterlens-cloud-publisher.service
+journalctl -u meterlens-cloud-publisher.service -f
+```
+
+The publisher can load Firebase credentials from an ignored `.env`. The Pi
+service additionally loads `/home/pi3/.config/meterlens/cloud.env` afterward,
+so this private file overrides older values. Keep its directory at mode `700`
+and the file at `600`; adjust paths for your own user. Never commit or copy
+these credentials into Unity or the dashboard. The local reader retains its LAN-only network restriction. The publisher
+verifies `/api/local-status` before reading latest, so switching the Pi back to
+the original cloud-backed API cannot create a publishing feedback loop. Leave
+`smartmeter.service` disabled while using this arrangement.
+
+Ten-second publishing is approximately 8,640 writes per full day, plus other
+project writers. Vercel browser polling uses the project's separate read quota.
+This mode enables Firebase usage again for the publisher. The local API's
+`firebaseEnabled: false` describes the local reader/API, not the separate
+publisher. To return to local-only operation:
+
+```bash
+sudo systemctl disable --now meterlens-cloud-publisher.service
+```
+
+For a manual publisher instead of its background service, run `npm run
+publish:cloud` in a separate terminal; do not run both publisher instances.
+
 ## Run the API simulator
 
 The simulator posts labeled simulated readings and requires an explicit URL and
@@ -158,3 +248,19 @@ npm test
 
 See `SECURITY.md` for credential rotation and Git-history cleanup. See
 `METERLENS_MR_CONTEXT.md` for the code-aware handoff and the next build phase.
+
+
+## Public source and security checks
+
+The published Unity configuration has no personal server IP. After confirming
+placement, use **Server** in the headset to enter your own server IPv4 and port.
+No Firebase credentials are required on the Quest.
+
+The local web servers serve only `/` and `/index.html`, alongside the API routes.
+They do not serve the project directory, credential files, SQLite files or source.
+Keep runtime secrets outside the served application directory where possible.
+
+The GitHub workflow scans the complete fetched history with Gitleaks and runs
+syntax checks and tests without Firebase credentials. See [SECURITY.md](SECURITY.md)
+for the publication audit and remaining dependency advisories. A successful
+secret scan is not a guarantee that every security issue has been eliminated.

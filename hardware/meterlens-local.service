@@ -1,0 +1,24 @@
+[Unit]
+Description=MeterLens local meter reader and API (no Firebase)
+After=network.target
+
+[Service]
+Type=simple
+User=pi3
+SupplementaryGroups=dialout
+WorkingDirectory=/home/pi3/Desktop/Smart-meter-final
+ExecStart=/usr/local/bin/node /home/pi3/Desktop/Smart-meter-final/meter-local.cjs
+Environment=METER_SERIAL_PORT=/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+Environment=METER_SERIAL_BAUDRATE=9600
+Environment=METER_POLL_INTERVAL_MS=10000
+Environment=METER_READ_TIMEOUT_MS=15000
+Environment=METER_ID=dtz541-demo
+Environment=PORT=3000
+Restart=on-failure
+RestartSec=3
+# This service can use the LAN, but cannot reach Firebase or other public IPs.
+IPAddressDeny=any
+IPAddressAllow=127.0.0.0/8 ::1/128 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7 fe80::/10
+
+[Install]
+WantedBy=multi-user.target
